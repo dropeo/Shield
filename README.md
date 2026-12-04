@@ -1,8 +1,9 @@
+
 # 🛡️ CyberShield — Cybersecurity Platform
 
-**Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.**
+Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.
 
-[🇧🇷 Português](#-português) | [🇬🇧 English](#-english)
+🇧🇷 Português | 🇬🇧 English
 
 ---
 
@@ -10,13 +11,11 @@
 
 ## 📌 Sobre o projeto
 
-O **CyberShield** é uma plataforma de cibersegurança desenvolvida para demonstrar conceitos e funcionalidades relacionados com monitorização de segurança, análise de ameaças e simulação de cenários de risco.
+O CyberShield é uma plataforma de cibersegurança desenvolvida para demonstrar conceitos e funcionalidades relacionados com monitorização de segurança, análise de ameaças e simulação de cenários de risco.
 
 O projeto procura aproximar conceitos de segurança da informação de uma experiência prática e interativa, através de uma interface web que permite explorar diferentes funcionalidades de segurança.
 
 ## ✨ Funcionalidades
-
-> Atualizar esta secção de acordo com as funcionalidades efetivamente implementadas no projeto.
 
 - Dashboard de monitorização de segurança.
 - Visualização de indicadores e métricas.
@@ -26,29 +25,58 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 
 ## 🛠️ Tecnologias utilizadas
 
-Adicionar aqui as tecnologias efetivamente utilizadas:
-
-- **Frontend:** React, TypeScript, Vite.
-- **Backend:** Java, Spring Boot.
+- **Frontend:** React, TypeScript e Vite.
+- **Backend:** Java e Spring Boot.
 - **Infraestrutura:** Docker e Docker Compose.
 - **Versionamento:** Git e GitHub.
 
 ## 🖥️ Demonstração online
 
-🚀 **Aceder à plataforma:** [CyberShield — Live Demo](INSERIR_LINK_DO_SITE)
+🚀 **Aceder à plataforma:** CyberShield — Live Demo
 
-> A demonstração online estará disponível após a configuração da hospedagem.
+A demonstração online estará disponível após a configuração da hospedagem.
 
 ## 📷 Capturas de ecrã
 
-Adicionar imagens reais da aplicação nesta secção.
+### 01 — Visão geral
 
-```text
-docs/
-└── screenshots/
-    ├── dashboard.png
-    └── simulator.png
-```
+![CyberShield Screenshot 1](screenshots/1.png)
+
+### 02 — Funcionalidades da plataforma
+
+![CyberShield Screenshot 2](screenshots/2.png)
+
+### 03 — Monitorização
+
+![CyberShield Screenshot 3](screenshots/3.png)
+
+### 04 — Análise de segurança
+
+![CyberShield Screenshot 4](screenshots/4.png)
+
+### 05 — Indicadores e métricas
+
+![CyberShield Screenshot 5](screenshots/5.png)
+
+### 06 — Análise de ameaças
+
+![CyberShield Screenshot 6](screenshots/6.png)
+
+### 07 — Simulação
+
+![CyberShield Screenshot 7](screenshots/7.png)
+
+### 08 — Ferramentas de segurança
+
+![CyberShield Screenshot 8](screenshots/8.png)
+
+### 09 — Testes e funcionalidades
+
+![CyberShield Screenshot 9](screenshots/9.png)
+
+### 10 — Plataforma CyberShield
+
+![CyberShield Screenshot 10](screenshots/10.png)
 
 ## ⚙️ Executar localmente
 
@@ -57,43 +85,46 @@ docs/
 - Git
 - Node.js e npm
 - Java e Maven (caso o backend seja executado localmente)
-- Docker (caso seja utilizado)
+- Docker e Docker Compose
 
 ### Instalação
 
 Clonar o repositório:
 
 ```bash
-git clone https://github.com/dropeo/cybershield.git
-cd cybershield
+git clone https://github.com/dropeo/Shield.git
+cd Shield
 ```
 
-Instalar as dependências do frontend:
+### Executar com Docker
+
+Na raiz do projeto:
 
 ```bash
-cd frontend
-npm install
+docker compose up --build
 ```
 
-Iniciar o frontend:
-
-```bash
-npm run dev
-```
-
-A aplicação estará disponível no endereço apresentado pelo Vite, normalmente:
+A aplicação estará disponível em:
 
 ```text
 http://localhost:3000/
 ```
 
-> Os comandos de inicialização do backend serão documentados conforme a configuração definitiva do projeto.
+### Executar o frontend separadamente
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+A aplicação estará disponível no endereço apresentado pelo Vite.
 
 ## 🏗️ Arquitetura
 
 O CyberShield está organizado em componentes que separam a interface de utilizador, a lógica de aplicação e os serviços de backend.
 
-A arquitetura definitiva e a comunicação entre os componentes serão documentadas à medida que a implementação for consolidada.
+A arquitetura utiliza React e TypeScript no frontend, Java e Spring Boot no backend, com Docker para facilitar a execução do ambiente.
 
 ## 🎯 Objetivos de aprendizagem
 
@@ -116,13 +147,11 @@ GitHub: [@dropeo](https://github.com/dropeo)
 
 ## 📌 About the project
 
-**CyberShield** is a cybersecurity platform designed to demonstrate concepts and functionalities related to security monitoring, threat analysis, and digital risk simulation.
+CyberShield is a cybersecurity platform designed to demonstrate concepts and functionalities related to security monitoring, threat analysis, and digital risk simulation.
 
 The project aims to make information security concepts more accessible through a practical and interactive web application, allowing users to explore different cybersecurity features.
 
 ## ✨ Features
-
-> Update this section according to the features actually implemented in the project.
 
 - Security monitoring dashboard.
 - Metrics and indicators visualization.
@@ -132,29 +161,58 @@ The project aims to make information security concepts more accessible through a
 
 ## 🛠️ Tech Stack
 
-Add or adjust according to the technologies actually implemented:
-
-- **Frontend:** React, TypeScript, Vite.
-- **Backend:** Java, Spring Boot.
+- **Frontend:** React, TypeScript and Vite.
+- **Backend:** Java and Spring Boot.
 - **Infrastructure:** Docker and Docker Compose.
 - **Version Control:** Git and GitHub.
 
 ## 🖥️ Live Demo
 
-🚀 **Access the platform:** [CyberShield — Live Demo](INSERT_WEBSITE_URL)
+🚀 **Access the platform:** CyberShield — Live Demo
 
-> The online demo will be available once hosting configuration is complete.
+The online demo will be available once hosting configuration is complete.
 
 ## 📷 Screenshots
 
-Add actual application screenshots here.
+### 01 — Overview
 
-```text
-docs/
-└── screenshots/
-    ├── dashboard.png
-    └── simulator.png
-```
+![CyberShield Screenshot 1](screenshots/1.png)
+
+### 02 — Platform Features
+
+![CyberShield Screenshot 2](screenshots/2.png)
+
+### 03 — Monitoring
+
+![CyberShield Screenshot 3](screenshots/3.png)
+
+### 04 — Security Analysis
+
+![CyberShield Screenshot 4](screenshots/4.png)
+
+### 05 — Metrics and Indicators
+
+![CyberShield Screenshot 5](screenshots/5.png)
+
+### 06 — Threat Analysis
+
+![CyberShield Screenshot 6](screenshots/6.png)
+
+### 07 — Simulation
+
+![CyberShield Screenshot 7](screenshots/7.png)
+
+### 08 — Security Tools
+
+![CyberShield Screenshot 8](screenshots/8.png)
+
+### 09 — Testing and Features
+
+![CyberShield Screenshot 9](screenshots/9.png)
+
+### 10 — CyberShield Platform
+
+![CyberShield Screenshot 10](screenshots/10.png)
 
 ## ⚙️ Run Locally
 
@@ -163,43 +221,46 @@ docs/
 - Git
 - Node.js and npm
 - Java and Maven (if running the backend locally)
-- Docker (if required)
+- Docker and Docker Compose
 
 ### Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/dropeo/cybershield.git
-cd cybershield
+git clone https://github.com/dropeo/Shield.git
+cd Shield
 ```
 
-Install frontend dependencies:
+### Run with Docker
+
+From the project root directory:
 
 ```bash
-cd frontend
-npm install
+docker compose up --build
 ```
 
-Start the frontend:
-
-```bash
-npm run dev
-```
-
-The application will be available at the URL displayed by Vite, usually:
+The application will be available at:
 
 ```text
 http://localhost:3000/
 ```
 
-> Backend startup instructions will be documented according to the project's final configuration.
+### Run the frontend separately
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The application will be available at the URL displayed by Vite.
 
 ## 🏗️ Architecture
 
 CyberShield is structured into components that separate the user interface, application logic, and backend services.
 
-The final architecture and communication between components will be documented as the implementation evolves.
+The architecture uses React and TypeScript for the frontend, Java and Spring Boot for the backend, and Docker to simplify environment setup.
 
 ## 🎯 Learning Objectives
 
