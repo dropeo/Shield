@@ -1,6 +1,6 @@
 # 🛡️ CyberShield — Cybersecurity Platform
 
-Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.
+**Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.**
 
 🇧🇷 Português | 🇬🇧 English
 
@@ -80,6 +80,7 @@ A demonstração online estará disponível após a configuração da hospedagem
 ### 11 — Plataforma CyberShield
 
 ![CyberShield Screenshot 11](screenshots/11.png)
+
 ## ⚙️ Executar localmente
 
 ### Pré-requisitos
