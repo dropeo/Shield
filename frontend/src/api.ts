@@ -1,0 +1,147 @@
+export type Role = "ADMIN" | "ANALYST";
+export type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+export type EventType = "FAILED_LOGIN" | "TRAFFIC" | "SUSPICIOUS_ACCESS" | "ADMIN_ACTIVITY";
+
+export interface LoginResponse {
+  token: string;
+  username: string;
+  role: Role;
+  expiresInMs: number;
+}
+
+export interface SecurityEvent {
+  id: number;
+  type: EventType;
+  severity: Severity;
+  sourceIp: string;
+  message: string | null;
+  requestsPerMinute: number | null;
+  occurredAt: string;
+}
+
+export interface Alert {
+  id: number;
+  severity: Severity;
+  ruleName: string;
+  title: string;
+  description: string | null;
+  sourceIp: string | null;
+  status: "OPEN" | "RESOLVED";
+  createdAt: string;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+}
+
+export interface Summary {
+  totalEvents: number;
+  openCriticalAlerts: number;
+  openMediumAlerts: number;
+  resolvedIncidents: number;
+  hourly: { hour: string; count: number }[];
+}
+
+export interface SimulationResult {
+  scenario: string;
+  eventsCreated: number;
+  alertsGenerated: number;
+  alertTitles: string[];
+}
+
+const KEY = "cybershield.session";
+
+export function loadSession(): LoginResponse | null {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as LoginResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: LoginResponse | null): void {
+  try {
+    if (session) sessionStorage.setItem(KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(KEY);
+  } catch {
+    /* sessionStorage indisponível: a sessão fica só em memória */
+  }
+}
+
+export async function login(username: string, password: string): Promise<LoginResponse> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error("Credenciais inválidas");
+  return res.json();
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const session = loadSession();
+  const res = await fetch(path, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+    },
+  });
+  if (res.status === 401) {
+    saveSession(null);
+    window.location.reload();
+    throw new Error("Sessão expirada");
+  }
+  if (!res.ok) {
+    let message = `Erro ${res.status}`;
+    try {
+      const body = await res.json();
+      if (body && typeof body.error === "string") message = body.error;
+    } catch {
+      /* resposta sem JSON */
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const getSummary = () => request<Summary>("/api/dashboard/summary");
+export const getEvents = () => request<SecurityEvent[]>("/api/events");
+export const getAlerts = () => request<Alert[]>("/api/alerts");
+export const resolveAlert = (id: number) => request<Alert>(`/api/alerts/${id}/resolve`, { method: "POST" });
+export const simulate = (scenario: string) =>
+  request<SimulationResult>(`/api/simulator/${scenario}`, { method: "POST" });
+
+export type FindingSeverity = "INFO" | "LOW" | "MEDIUM" | "HIGH";
+
+export interface Finding {
+  category: string;
+  severity: FindingSeverity;
+  title: string;
+  description: string;
+  recommendation: string;
+}
+
+export interface TlsInfo {
+  protocol: string | null;
+  issuer: string | null;
+  expiresAt: string | null;
+  daysLeft: number | null;
+  error: string | null;
+}
+
+export interface ScanResult {
+  url: string;
+  finalUrl: string;
+  statusCode: number;
+  redirectChain: string[];
+  scannedAt: string;
+  score: number;
+  grade: string;
+  tls: TlsInfo | null;
+  findings: Finding[];
+  passedChecks: string[];
+  headers: Record<string, string>;
+}
+
+export const scanSite = (url: string, authorized: boolean) =>
+  request<ScanResult>("/api/scanner/scan", { method: "POST", body: JSON.stringify({ url, authorized }) });

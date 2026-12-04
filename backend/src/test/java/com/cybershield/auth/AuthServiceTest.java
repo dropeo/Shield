@@ -1,0 +1,52 @@
+package com.cybershield.auth;
+
+import com.cybershield.security.JwtService;
+import com.cybershield.user.Role;
+import com.cybershield.user.User;
+import com.cybershield.user.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AuthServiceTest {
+
+    @Mock AuthenticationManager authenticationManager;
+    @Mock UserRepository userRepository;
+    @Mock JwtService jwtService;
+    @InjectMocks AuthService authService;
+
+    @Test
+    void validCredentialsReturnToken() {
+        User user = new User("admin", "hash", Role.ADMIN);
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(user));
+        when(jwtService.generateToken("admin", Role.ADMIN)).thenReturn("jwt-token");
+        when(jwtService.getExpirationMs()).thenReturn(3600000L);
+
+        LoginResponse res = authService.login(new LoginRequest("admin", "admin123"));
+
+        assertEquals("jwt-token", res.token());
+        assertEquals(Role.ADMIN, res.role());
+        verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
+    }
+
+    @Test
+    void invalidCredentialsPropagateAndNoTokenIsIssued() {
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
+
+        assertThrows(BadCredentialsException.class,
+                () -> authService.login(new LoginRequest("admin", "wrong")));
+        verifyNoInteractions(jwtService);
+    }
+}
