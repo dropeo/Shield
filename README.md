@@ -1,4 +1,3 @@
-
 # 🛡️ CyberShield — Cybersecurity Platform
 
 Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.
@@ -77,6 +76,10 @@ A demonstração online estará disponível após a configuração da hospedagem
 ### 10 — Plataforma CyberShield
 
 ![CyberShield Screenshot 10](screenshots/10.png)
+
+### 11 — Plataforma CyberShield
+
+![CyberShield Screenshot 11](screenshots/11.png)
 
 ## ⚙️ Executar localmente
 
@@ -213,6 +216,10 @@ The online demo will be available once hosting configuration is complete.
 ### 10 — CyberShield Platform
 
 ![CyberShield Screenshot 10](screenshots/10.png)
+
+### 11 — CyberShield Platform
+
+![CyberShield Screenshot 11](screenshots/11.png)
 
 ## ⚙️ Run Locally
 
