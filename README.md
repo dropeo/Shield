@@ -80,7 +80,6 @@ A demonstração online estará disponível após a configuração da hospedagem
 ### 11 — Plataforma CyberShield
 
 ![CyberShield Screenshot 11](screenshots/11.png)
-
 ## ⚙️ Executar localmente
 
 ### Pré-requisitos
