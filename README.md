@@ -103,10 +103,12 @@ A arquitetura definitiva e a comunicação entre os componentes serão documenta
 - Aplicação de conceitos de cibersegurança.
 - Organização e documentação de projetos de software.
 - Utilização de ferramentas modernas de desenvolvimento.
+- Arquitetura de implementação a resultado
+- Teste de prevenção em AI Attack 
+- Teste de Defesa da API
 
+  
 ## 👨‍💻 Autor
-
-Desenvolvido por **João Pedro Oliveira**.
 
 GitHub: [@dropeo](https://github.com/dropeo)
 
@@ -211,8 +213,6 @@ The final architecture and communication between components will be documented a
 - Modern software development tools and workflows.
 
 ## 👨‍💻 Author
-
-Developed by **João Pedro Oliveira**.
 
 GitHub: [@dropeo](https://github.com/dropeo)
 
