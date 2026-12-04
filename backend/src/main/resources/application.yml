@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cybershield}
+    username: ${DB_USER:cybershield}
+    password: ${DB_PASSWORD:cybershield}
+  jpa:
+    hibernate:
+      ddl-auto: update   # MVP; em produção usar Flyway/Liquibase
+    open-in-view: false
+
+app:
+  jwt:
+    # mínimo 32 caracteres. Mudar em qualquer ambiente real!
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32chars-min}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+  seed:
+    admin-password: ${SEED_ADMIN_PASSWORD:admin123}
+    analyst-password: ${SEED_ANALYST_PASSWORD:analyst123}

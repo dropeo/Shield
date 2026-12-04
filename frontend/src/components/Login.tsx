@@ -1,0 +1,36 @@
+import { FormEvent, useState } from "react";
+import { login, LoginResponse } from "../api";
+
+export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      onLogin(await login(username, password));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  return (
+    <div className="login-wrap">
+      <form className="card login" onSubmit={handleSubmit}>
+        <h1>🛡️ CyberShield</h1>
+        <p className="muted">Plataforma SIEM · dados simulados</p>
+        <input placeholder="Utilizador" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <input
+          type="password"
+          placeholder="Palavra-passe"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button type="submit" className="primary">Entrar</button>
+        {error && <p role="alert" className="error">{error}</p>}
+      </form>
+    </div>
+  );
+}
