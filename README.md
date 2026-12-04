@@ -35,7 +35,7 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 
 A demonstração online estará disponível após a configuração da hospedagem.
 
-## 📷 Capturas de ecrã
+## 📷 Exemplos
 
 ### 01 — Visão geral
 
