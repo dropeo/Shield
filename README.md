@@ -1,15 +1,5 @@
 # 🛡️ CyberShield — Cybersecurity Platform
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/CYBERSHIELD-SYSTEM%20ONLINE-00F5FF?style=for-the-badge&logo=shield&logoColor=00F5FF](https://img.shields.io/badge/CYBERSHIELD-SYSTEM%20ONLINE-00F5FF?style=for-the-badge\&logo=shield\&logoColor=00F5FF)" />
-&#x20; \<img src="[https://img.shields.io/badge/SECURITY-ACTIVE-00FF9C?style=for-the-badge](https://img.shields.io/badge/SECURITY-ACTIVE-00FF9C?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/THREAT%20MONITORING-ENABLED-FF00FF?style=for-the-badge](https://img.shields.io/badge/THREAT%20MONITORING-ENABLED-FF00FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<strong>◈ CYBERSECURITY • ARTIFICIAL INTELLIGENCE • DIGITAL DEFENSE ◈\</strong>
-\</p>
-
 **Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.**
 
 [🇧🇷 Português](#-português) | [🇬🇧 English](#-english)
@@ -26,13 +16,17 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 
 ## ✨ Funcionalidades
 
-- 🖥️ Dashboard de monitorização de segurança.
-- 📊 Visualização de indicadores e métricas.
-- 🔍 Análise de ameaças e eventos.
-- ⚡ Simulação de cenários de cibersegurança.
-- 🛡️ Interface interativa para exploração das funcionalidades.
+> Atualizar esta secção de acordo com as funcionalidades efetivamente implementadas no projeto.
+
+- Dashboard de monitorização de segurança.
+- Visualização de indicadores e métricas.
+- Análise de ameaças e eventos.
+- Simulação de cenários de cibersegurança.
+- Interface interativa para exploração das funcionalidades.
 
 ## 🛠️ Tecnologias utilizadas
+
+Adicionar aqui as tecnologias efetivamente utilizadas:
 
 - **Frontend:** React, TypeScript, Vite.
 - **Backend:** Java, Spring Boot.
@@ -45,97 +39,16 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 
 > A demonstração online estará disponível após a configuração da hospedagem.
 
----
+## 📷 Capturas de ecrã
 
-## 📷 Capturas de ecrã — System Interface
+Adicionar imagens reais da aplicação nesta secção.
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/01-INITIALIZING%20SYSTEM-00F5FF?style=for-the-badge](https://img.shields.io/badge/01-INITIALIZING%20SYSTEM-00F5FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/1.png" width="100%" alt="CyberShield Screenshot 1"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/02-SECURITY%20MONITORING-00F5FF?style=for-the-badge](https://img.shields.io/badge/02-SECURITY%20MONITORING-00F5FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/2.png" width="100%" alt="CyberShield Screenshot 2"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/03-THREAT%20ANALYSIS-FF00FF?style=for-the-badge](https://img.shields.io/badge/03-THREAT%20ANALYSIS-FF00FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/3.png" width="100%" alt="CyberShield Screenshot 3"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/04-INTELLIGENCE%20CENTER-00F5FF?style=for-the-badge](https://img.shields.io/badge/04-INTELLIGENCE%20CENTER-00F5FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/4.png" width="100%" alt="CyberShield Screenshot 4"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/05-SECURITY%20SCANNER-00FF9C?style=for-the-badge](https://img.shields.io/badge/05-SECURITY%20SCANNER-00FF9C?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/5.png" width="100%" alt="CyberShield Screenshot 5"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/06-ATTACK%20SIMULATION-FF00FF?style=for-the-badge](https://img.shields.io/badge/06-ATTACK%20SIMULATION-FF00FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/6.png" width="100%" alt="CyberShield Screenshot 6"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/07-DEFENSE%20PROTOCOL-00F5FF?style=for-the-badge](https://img.shields.io/badge/07-DEFENSE%20PROTOCOL-00F5FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/7.png" width="100%" alt="CyberShield Screenshot 7"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/08-API%20SECURITY-00FF9C?style=for-the-badge](https://img.shields.io/badge/08-API%20SECURITY-00FF9C?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/8.png" width="100%" alt="CyberShield Screenshot 8"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/09-AI%20THREAT%20TESTING-FF00FF?style=for-the-badge](https://img.shields.io/badge/09-AI%20THREAT%20TESTING-FF00FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/9.png" width="100%" alt="CyberShield Screenshot 9"/>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/10-SYSTEM%20OVERVIEW-00F5FF?style=for-the-badge](https://img.shields.io/badge/10-SYSTEM%20OVERVIEW-00F5FF?style=for-the-badge)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="screenshots/10.png" width="100%" alt="CyberShield Screenshot 10"/>
-\</p>
-
-\<p align="center">
-&#x20; \<strong>⚡ SYSTEM STATUS: ONLINE ⚡\</strong>
-&#x20; \<br/>
-&#x20; \<em>◈ CYBERSHIELD — PROTECTING THE DIGITAL FRONTIER ◈\</em>
-\</p>
-
----
+```text
+docs/
+└── screenshots/
+    ├── dashboard.png
+    └── simulator.png
+```
 
 ## ⚙️ Executar localmente
 
@@ -151,8 +64,8 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 Clonar o repositório:
 
 ```bash
-git clone https://github.com/dropeo/Shield.git
-cd Shield
+git clone https://github.com/dropeo/cybershield.git
+cd cybershield
 ```
 
 Instalar as dependências do frontend:
@@ -190,11 +103,10 @@ A arquitetura definitiva e a comunicação entre os componentes serão documenta
 - Aplicação de conceitos de cibersegurança.
 - Organização e documentação de projetos de software.
 - Utilização de ferramentas modernas de desenvolvimento.
-- Arquitetura de implementação a resultado.
-- Testes de prevenção em AI Attack.
-- Testes de defesa da API.
 
 ## 👨‍💻 Autor
+
+Desenvolvido por **João Pedro Oliveira**.
 
 GitHub: [@dropeo](https://github.com/dropeo)
 
@@ -210,13 +122,17 @@ The project aims to make information security concepts more accessible through a
 
 ## ✨ Features
 
-- 🖥️ Security monitoring dashboard.
-- 📊 Metrics and indicators visualization.
-- 🔍 Threat and event analysis.
-- ⚡ Cybersecurity scenario simulation.
-- 🛡️ Interactive interface for exploring security features.
+> Update this section according to the features actually implemented in the project.
+
+- Security monitoring dashboard.
+- Metrics and indicators visualization.
+- Threat and event analysis.
+- Cybersecurity scenario simulation.
+- Interactive interface for exploring security features.
 
 ## 🛠️ Tech Stack
+
+Add or adjust according to the technologies actually implemented:
 
 - **Frontend:** React, TypeScript, Vite.
 - **Backend:** Java, Spring Boot.
@@ -229,17 +145,16 @@ The project aims to make information security concepts more accessible through a
 
 > The online demo will be available once hosting configuration is complete.
 
----
+## 📷 Screenshots
 
-## 📷 Screenshots — System Interface
+Add actual application screenshots here.
 
-The following screenshots showcase the CyberShield application interface and its security-related features.
-
-\<p align="center">   \<img src="[https://img.shields.io/badge/01-INITIALIZING%20SYSTEM-00F5FF?style=for-the-badge](https://img.shields.io/badge/01-INITIALIZING%20SYSTEM-00F5FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/1.png" width="100%" alt="CyberShield Screenshot 1"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/02-SECURITY%20MONITORING-00F5FF?style=for-the-badge](https://img.shields.io/badge/02-SECURITY%20MONITORING-00F5FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/2.png" width="100%" alt="CyberShield Screenshot 2"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/03-THREAT%20ANALYSIS-FF00FF?style=for-the-badge](https://img.shields.io/badge/03-THREAT%20ANALYSIS-FF00FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/3.png" width="100%" alt="CyberShield Screenshot 3"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/04-INTELLIGENCE%20CENTER-00F5FF?style=for-the-badge](https://img.shields.io/badge/04-INTELLIGENCE%20CENTER-00F5FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/4.png" width="100%" alt="CyberShield Screenshot 4"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/05-SECURITY%20SCANNER-00FF9C?style=for-the-badge](https://img.shields.io/badge/05-SECURITY%20SCANNER-00FF9C?style=for-the-badge)" />   \<br/>   \<img src="screenshots/5.png" width="100%" alt="CyberShield Screenshot 5"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/06-ATTACK%20SIMULATION-FF00FF?style=for-the-badge](https://img.shields.io/badge/06-ATTACK%20SIMULATION-FF00FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/6.png" width="100%" alt="CyberShield Screenshot 6"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/07-DEFENSE%20PROTOCOL-00F5FF?style=for-the-badge](https://img.shields.io/badge/07-DEFENSE%20PROTOCOL-00F5FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/7.png" width="100%" alt="CyberShield Screenshot 7"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/08-API%20SECURITY-00FF9C?style=for-the-badge](https://img.shields.io/badge/08-API%20SECURITY-00FF9C?style=for-the-badge)" />   \<br/>   \<img src="screenshots/8.png" width="100%" alt="CyberShield Screenshot 8"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/09-AI%20THREAT%20TESTING-FF00FF?style=for-the-badge](https://img.shields.io/badge/09-AI%20THREAT%20TESTING-FF00FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/9.png" width="100%" alt="CyberShield Screenshot 9"/>   \<br/>\<br/>   \<img src="[https://img.shields.io/badge/10-SYSTEM%20OVERVIEW-00F5FF?style=for-the-badge](https://img.shields.io/badge/10-SYSTEM%20OVERVIEW-00F5FF?style=for-the-badge)" />   \<br/>   \<img src="screenshots/10.png" width="100%" alt="CyberShield Screenshot 10"/> \</p>
-
-\<p align="center">   \<strong>⚡ SYSTEM STATUS: ONLINE ⚡\</strong>   \<br/>   \<em>◈ CYBERSHIELD — PROTECTING THE DIGITAL FRONTIER ◈\</em> \</p>
-
----
+```text
+docs/
+└── screenshots/
+    ├── dashboard.png
+    └── simulator.png
+```
 
 ## ⚙️ Run Locally
 
@@ -255,8 +170,8 @@ The following screenshots showcase the CyberShield application interface and its
 Clone the repository:
 
 ```bash
-git clone https://github.com/dropeo/Shield.git
-cd Shield
+git clone https://github.com/dropeo/cybershield.git
+cd cybershield
 ```
 
 Install frontend dependencies:
@@ -297,14 +212,10 @@ The final architecture and communication between components will be documented a
 
 ## 👨‍💻 Author
 
+Developed by **João Pedro Oliveira**.
+
 GitHub: [@dropeo](https://github.com/dropeo)
 
 ---
 
-\<p align="center">
-&#x20; \<strong>🛡️ CYBERSHIELD\</strong>
-&#x20; \<br/>
-&#x20; \<em>Exploring cybersecurity through practical software development.\</em>
-&#x20; \<br/>\<br/>
-&#x20; \<img src="[https://img.shields.io/badge/END%20OF%20TRANSMISSION-00F5FF?style=for-the-badge](https://img.shields.io/badge/END%20OF%20TRANSMISSION-00F5FF?style=for-the-badge)" />
-\</p>
+**CyberShield — Exploring cybersecurity through practical software development.**
