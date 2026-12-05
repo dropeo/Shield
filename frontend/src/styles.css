@@ -90,3 +90,14 @@ td code, li code { word-break: break-all; }
 .logbox { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: 12px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
 .ip { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
 .sample { font-size: 11.5px; word-break: break-all; }
+.term { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font: 12.5px/1.7 ui-monospace, Consolas, monospace; max-height: 340px; overflow: auto; }
+.term-line { display: grid; grid-template-columns: 70px 76px 1fr; gap: 10px; }
+.term-line .t { color: var(--muted); }
+.term-line .who { font-weight: 600; }
+.term-line.atk .who { color: #ff7b72; }
+.term-line.srv .who { color: #79c0ff; }
+.term-line.ids .who { color: #7ee787; }
+.term-line.ids span:last-child { color: #c9f7d0; }
+.term-line.cursor { color: var(--muted); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 560px) { .term-line { grid-template-columns: 1fr; gap: 0; margin-bottom: 6px; } .term-line .t { font-size: 11px; } }
