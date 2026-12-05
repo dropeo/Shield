@@ -40,7 +40,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
     <>
       <section className="card">
         <h2>Simulador de eventos</h2>
-        <p className="muted">Ambiente de testes: gera eventos fictícios que passam pelo motor de detecção real.</p>
+        <p className="muted">Escolha um ataque e veja o que o sistema detecta.</p>
       </section>
 
       <section className="scenarios">
