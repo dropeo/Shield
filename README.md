@@ -31,9 +31,7 @@ O projeto procura aproximar conceitos de segurança da informação de uma exper
 
 ## 🖥️ Demonstração online
 
-🚀 **Aceder à plataforma:** CyberShield — Live Demo
-
-A demonstração online estará disponível após a configuração da hospedagem.
+🚀 **[CyberShield Demo · shield-system.vercel.app](https://shield-system.vercel.app)** — Demonstração ao vivo com dados simulados (login: `admin` / `analyst`, senha: `demo1234`).
 
 ## 📷 Exemplos
 
