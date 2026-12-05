@@ -18,6 +18,7 @@ O CyberShield é uma plataforma de monitorização de segurança que permite ana
 - Visualização de indicadores e métricas.
 - Análise de ameaças e eventos.
 - Simulação de ataques, com explicação de como cada um é feito e um log ao vivo do passo a passo (atacante → servidor → detecção).
+- **Histórico de ataques:** cada execução varia (ex.: força bruta por dicionário, password spraying ou credential stuffing; IDOR, forced browsing, backup exposto…) e fica salva com técnica, origem, alvo, o que o atacante conseguiu, impacto, alertas e o log completo. Dá para filtrar por tipo.
 - **Analisador de logs:** cole um log nginx/Apache e detecte injeção de SQL, XSS, path traversal, varredura de arquivos sensíveis, scanners (sqlmap, Nikto…) e força bruta; os achados viram eventos e alertas no dashboard.
 - Interface interativa para exploração das funcionalidades.
 
@@ -157,6 +158,7 @@ The project aims to make information security concepts more accessible through a
 - Metrics and indicators visualization.
 - Threat and event analysis.
 - Attack simulation, explaining how each attack is carried out, with a live step-by-step log (attacker → server → detection).
+- **Attack history:** every run varies (e.g. dictionary brute force, password spraying or credential stuffing; IDOR, forced browsing, exposed backups…) and is saved with technique, source, target, what the attacker achieved, impact, alerts and the full log. Filterable by type.
 - **Log analyzer:** paste an nginx/Apache access log to detect SQL injection, XSS, path traversal, sensitive-file probing, scanners (sqlmap, Nikto…) and brute force; findings become events and alerts on the dashboard.
 - Interactive interface for exploring security features.
 

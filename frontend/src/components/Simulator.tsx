@@ -1,49 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { SimulationResult, simulate } from "../api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { simulate } from "../api";
+import { AttackRun, Outcome, loadHistory, newRun, saveHistory } from "../attacks";
 
-type Line = [actor: "atk" | "srv" | "ids", text: string];
-const LOGS: Record<string, Line[]> = {
-  "failed-login": [
-    ["atk", "POST /login  user=maria.silva  pass=Verao2025"],
-    ["srv", "401 Unauthorized  (senha incorreta)"],
-    ["ids", "evento FAILED_LOGIN registrado · 1 falha nos últimos 15 s (limite: 5)"],
-    ["ids", "abaixo do limite → apenas registrado, sem alerta"],
-  ],
-  "brute-force": [
-    ["atk", "carregando dicionário: senhas-comuns.txt (10 000 entradas)"],
-    ["atk", "POST /login  user=admin  pass=123456"], ["srv", "401 Unauthorized"],
-    ["atk", "POST /login  user=admin  pass=admin"], ["srv", "401 Unauthorized"],
-    ["atk", "POST /login  user=admin  pass=password"], ["srv", "401 Unauthorized"],
-    ["atk", "POST /login  user=admin  pass=qwerty"], ["srv", "401 Unauthorized"],
-    ["atk", "POST /login  user=admin  pass=admin123"], ["srv", "401 Unauthorized"],
-    ["ids", "5 falhas do mesmo IP em 10 s ≥ limite (5 em 15 s)"],
-    ["ids", "ALERTA CRÍTICO: possível ataque de força bruta"],
-    ["atk", "POST /login  user=admin  pass=letmein"], ["srv", "401 Unauthorized"],
-    ["ids", "alerta já aberto para este IP → evento anexado (sem duplicar)"],
-  ],
-  "abnormal-traffic": [
-    ["ids", "linha de base: ~320 pedidos/min (média das últimas medições)"],
-    ["atk", "botnet: 1 200 máquinas pedindo GET /api/produtos em paralelo"],
-    ["srv", "5 000 pedidos/min · latência p95 subiu de 80 ms para 2,4 s"],
-    ["ids", "5 000 > 10 × linha de base → pico anormal"],
-    ["ids", "ALERTA ALTO: aumento repentino de tráfego"],
-  ],
-  "suspicious-access": [
-    ["atk", "sessão de usuário comum (role=USER) válida"],
-    ["atk", "GET /admin/config   (URL adivinhado, sem link na interface)"],
-    ["srv", "403 Forbidden  (permissão ADMIN necessária)"],
-    ["ids", "acesso negado a área restrita → SUSPICIOUS_ACCESS"],
-    ["ids", "ALERTA MÉDIO: acesso suspeito"],
-  ],
-  "admin-activity": [
-    ["atk", "admin autenticado (192.168.1.5)"],
-    ["atk", "PATCH /users/joao.pereira  { role: USER → ADMIN }"],
-    ["srv", "200 OK  · permissões atualizadas"],
-    ["ids", "ação sensível → ADMIN_ACTIVITY gravado na auditoria (quem, o quê, quando)"],
-    ["ids", "ação legítima → sem alerta"],
-  ],
-};
 const ACTOR = { atk: "atacante", srv: "servidor", ids: "shield" };
+const OUTCOME: Record<Outcome, string> = { blocked: "Bloqueado", partial: "Impacto parcial", compromised: "Comprometido", logged: "Registrado" };
+const time = (iso: string, plusMs = 0) => new Date(Date.parse(iso) + plusMs).toLocaleTimeString("pt-BR");
 
 const SCENARIOS = [
   { id: "failed-login", icon: "🔑", title: "Login falhado", text: "Uma tentativa de autenticação incorreta.",
@@ -63,30 +24,62 @@ const SCENARIOS = [
     sample: "PATCH /users/joao.pereira  role: USER → ADMIN" },
 ];
 
+function Terminal({ run, shown }: { run: AttackRun; shown: number }) {
+  return (
+    <div className="term">
+      {run.lines.slice(0, shown).map(([actor, text], i) => (
+        <div key={i} className={`term-line ${actor}`}>
+          <span className="t">{time(run.startedAt, i * 1700)}</span><span className="who">{ACTOR[actor]}</span><span>{text}</span>
+        </div>
+      ))}
+      {shown < run.lines.length && <div className="term-line cursor">▍</div>}
+    </div>
+  );
+}
+
+function RunFacts({ run }: { run: AttackRun }) {
+  return (
+    <dl className="facts">
+      <dt>Técnica</dt><dd>{run.technique}</dd>
+      <dt>Origem</dt><dd className="ip">{run.sourceIp}</dd>
+      <dt>Alvo</dt><dd>{run.target}</dd>
+      <dt>O que conseguiu</dt><dd>{run.achieved}</dd>
+      <dt>Impacto</dt><dd>{run.impact}</dd>
+      {run.alerts && <><dt>Alertas</dt><dd>{run.alerts.length ? run.alerts.join(", ") : "nenhum"}</dd></>}
+    </dl>
+  );
+}
+
 export default function Simulator({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
-  const [result, setResult] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [log, setLog] = useState<{ title: string; lines: [Line[0], string, string][]; shown: number } | null>(null);
-  const logRef = useRef<HTMLDivElement>(null);
+  const [history, setHistory] = useState<AttackRun[]>(loadHistory);
+  const [current, setCurrent] = useState<string | null>(null);
+  const [shown, setShown] = useState(0);
+  const [filter, setFilter] = useState("all");
+  const [open, setOpen] = useState<string | null>(null);
+  const liveRef = useRef<HTMLDivElement>(null);
+  const run = history.find((r) => r.id === current) ?? null;
 
-  // Reveal the transcript line by line, like a live terminal.
+  useEffect(() => { saveHistory(history); }, [history]);
+  // Reveal the current run line by line, like a live terminal.
   useEffect(() => {
-    if (!log || log.shown >= log.lines.length) return;
-    const id = setTimeout(() => setLog((l) => l && { ...l, shown: l.shown + 1 }), 260);
+    if (!run || shown >= run.lines.length) return;
+    const id = setTimeout(() => setShown((n) => n + 1), 260);
     return () => clearTimeout(id);
-  }, [log]);
-  useEffect(() => { logRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [log?.title]);
+  }, [run, shown]);
+  useEffect(() => { liveRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [current]);
 
-  async function run(id: string) {
+  async function attack(id: string) {
     setBusy(id);
     setError(null);
-    setResult(null);
-    const start = Date.now();
-    const title = SCENARIOS.find((s) => s.id === id)!.title;
-    setLog({ title, shown: 0, lines: LOGS[id].map((l, i) => [l[0], l[1], new Date(start + i * 1700).toLocaleTimeString("pt-BR")] as [Line[0], string, string]) });
+    const r = newRun(id, SCENARIOS.find((s) => s.id === id)!.title);
+    setHistory((h) => [r, ...h]);
+    setCurrent(r.id);
+    setShown(0);
     try {
-      setResult(await simulate(id));
+      const res = await simulate(id);
+      setHistory((h) => h.map((x) => (x.id === r.id ? { ...x, alerts: res.alertTitles } : x)));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -94,11 +87,18 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
     }
   }
 
+  const list = useMemo(() => history.filter((r) => filter === "all" || r.scenario === filter), [history, filter]);
+  const counts = useMemo(() => {
+    const c: Record<Outcome, number> = { blocked: 0, partial: 0, compromised: 0, logged: 0 };
+    history.forEach((r) => c[r.outcome]++);
+    return c;
+  }, [history]);
+
   return (
     <>
       <section className="card">
-        <h2>Simulador de eventos</h2>
-        <p className="muted">Escolha um ataque e veja o que o sistema detecta.</p>
+        <h2>Simulador de ataques</h2>
+        <p className="muted">Escolha um ataque e veja o que o sistema detecta. Cada execução usa uma variação diferente e fica salva no histórico.</p>
       </section>
 
       <section className="scenarios">
@@ -112,8 +112,8 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
               <p>{s.how}</p>
               <code>{s.sample}</code>
             </details>
-            <button className="primary" disabled={busy !== null} onClick={() => run(s.id)}>
-              {busy === s.id ? "Simulando…" : "Simular evento"}
+            <button className="primary" disabled={busy !== null || (run !== null && shown < run.lines.length)} onClick={() => attack(s.id)}>
+              {busy === s.id ? "Simulando…" : "Simular ataque"}
             </button>
           </div>
         ))}
@@ -121,31 +121,63 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
 
       {error && <p className="error">{error}</p>}
 
-      {log && (
-        <section className="card" ref={logRef}>
-          <h2>Log do ataque · {log.title}</h2>
-          <div className="term">
-            {log.lines.slice(0, log.shown).map(([actor, text, t], i) => (
-              <div key={i} className={`term-line ${actor}`}>
-                <span className="t">{t}</span><span className="who">{ACTOR[actor]}</span><span>{text}</span>
-              </div>
-            ))}
-            {log.shown < log.lines.length && <div className="term-line cursor">▍</div>}
-          </div>
+      {run && (
+        <section className="card" ref={liveRef}>
+          <h2>Ao vivo · {run.title} <span className="muted small-text">({run.technique})</span></h2>
+          <Terminal run={run} shown={shown} />
+          {shown >= run.lines.length && (
+            <div className={`outcome ${run.outcome}`}>
+              <strong>{OUTCOME[run.outcome]}</strong>
+              <RunFacts run={run} />
+              <button className="primary" onClick={onDone}>Ver no dashboard</button>
+            </div>
+          )}
         </section>
       )}
 
-      {result && log && log.shown >= log.lines.length && (
-        <section className="card">
-          <h2>Resultado</h2>
-          <p>
-            <strong>{result.eventsCreated}</strong> evento(s) criado(s) ·{" "}
-            <strong>{result.alertsGenerated}</strong> alerta(s) gerado(s)
-            {result.alertTitles.length > 0 && <>: {result.alertTitles.join(", ")}</>}
-          </p>
-          <button className="primary" onClick={onDone}>Ver no dashboard</button>
-        </section>
-      )}
+      <section className="card">
+        <div className="history-head">
+          <h2>Histórico de ataques</h2>
+          {history.length > 0 && (
+            <button className="ghost" onClick={() => { if (confirm("Apagar todo o histórico de ataques?")) { setHistory([]); setCurrent(null); } }}>Limpar histórico</button>
+          )}
+        </div>
+        {history.length === 0 ? (
+          <p className="muted">Nenhum ataque ainda. Simule um acima: cada execução fica registrada aqui.</p>
+        ) : (
+          <>
+            <p className="muted">
+              {history.length} ataque(s) · <span className="o-compromised">{counts.compromised} comprometido(s)</span> ·{" "}
+              <span className="o-partial">{counts.partial} com impacto parcial</span> · <span className="o-blocked">{counts.blocked} bloqueado(s)</span> · {counts.logged} só registrado(s)
+            </p>
+            <div className="row">
+              <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar por tipo">
+                <option value="all">Todos os tipos</option>
+                {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+              </select>
+            </div>
+            <ul className="history">
+              {list.map((r) => (
+                <li key={r.id} className={open === r.id ? "open" : ""}>
+                  <button className="history-row" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>
+                    <span className="muted">{new Date(r.startedAt).toLocaleString("pt-BR")}</span>
+                    <strong>{r.title}</strong>
+                    <span>{r.technique}</span>
+                    <span className="ip">{r.sourceIp}</span>
+                    <span className={`tag o-${r.outcome}`}>{OUTCOME[r.outcome]}</span>
+                  </button>
+                  {open === r.id && (
+                    <div className="history-body">
+                      <RunFacts run={r} />
+                      <Terminal run={r} shown={r.lines.length} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </>
   );
 }
