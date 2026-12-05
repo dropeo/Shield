@@ -77,3 +77,6 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: .
 details summary { cursor: pointer; }
 td code, li code { word-break: break-all; }
 @media (max-width: 600px) { .result-head { flex-direction: column; text-align: center; } .scan-form { flex-direction: column; } }
+.guide ol { margin: 8px 0 14px; padding-left: 20px; line-height: 1.7; color: var(--muted); }
+.guide b { color: var(--text); }
+.guide button { margin-right: 8px; }
