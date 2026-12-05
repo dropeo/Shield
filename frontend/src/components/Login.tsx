@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { login, LoginResponse } from "../api";
+import { DEMO, login, LoginResponse } from "../api";
 
 export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void }) {
   const [username, setUsername] = useState("");
@@ -30,6 +30,15 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
         />
         <button type="submit" className="primary">Entrar</button>
         {error && <p role="alert" className="error">{error}</p>}
+        {DEMO && (
+          <p className="muted">
+            Demo:{" "}
+            <a href="#" onClick={(e) => { e.preventDefault(); setUsername("admin"); setPassword("demo1234"); }}>admin</a>
+            {" · "}
+            <a href="#" onClick={(e) => { e.preventDefault(); setUsername("analyst"); setPassword("demo1234"); }}>analyst</a>
+            {" · senha demo1234"}
+          </p>
+        )}
       </form>
     </div>
   );
