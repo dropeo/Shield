@@ -1,3 +1,5 @@
+import { demoFetch } from "./demo";
+
 export type Role = "ADMIN" | "ANALYST";
 export type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 export type EventType = "FAILED_LOGIN" | "TRAFFIC" | "SUSPICIOUS_ACCESS" | "ADMIN_ACTIVITY";
@@ -49,6 +51,10 @@ export interface SimulationResult {
 
 const KEY = "cybershield.session";
 
+// Static demo build (VITE_DEMO=true): the API runs in the browser, see demo.ts.
+export const DEMO = import.meta.env.VITE_DEMO === "true";
+const http = (path: string, init?: RequestInit) => (DEMO ? demoFetch(path, init) : fetch(path, init));
+
 export function loadSession(): LoginResponse | null {
   try {
     const raw = sessionStorage.getItem(KEY);
@@ -68,7 +74,7 @@ export function saveSession(session: LoginResponse | null): void {
 }
 
 export async function login(username: string, password: string): Promise<LoginResponse> {
-  const res = await fetch("/api/auth/login", {
+  const res = await http("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -79,7 +85,7 @@ export async function login(username: string, password: string): Promise<LoginRe
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = loadSession();
-  const res = await fetch(path, {
+  const res = await http(path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
