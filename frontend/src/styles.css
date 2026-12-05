@@ -84,3 +84,9 @@ td code, li code { word-break: break-all; }
 .how summary { cursor: pointer; color: var(--muted); }
 .how p { margin: 6px 0; color: var(--muted); }
 .how code { display: block; padding: 6px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-size: 11.5px; white-space: pre-wrap; word-break: break-all; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.button-like { display: inline-block; cursor: pointer; border-radius: 8px; border: 1px solid var(--border); padding: 8px 14px; }
+.button-like.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.logbox { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: 12px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+.ip { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+.sample { font-size: 11.5px; word-break: break-all; }

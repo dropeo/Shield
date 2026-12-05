@@ -26,7 +26,7 @@ function seed(): Db {
     for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) {
       record(db, "TRAFFIC", "LOW", "192.168.1.10", "Tráfego normal", 80 + Math.floor(Math.random() * 41), now - h * 3_600_000 - i * 600_000);
     }
-    if (h % 5 === 0) record(db, "FAILED_LOGIN", "LOW", ip(), "Login falhado para o utilizador 'maria.silva'", null, now - h * 3_600_000);
+    if (h % 5 === 0) record(db, "FAILED_LOGIN", "LOW", ip(), "Login falhado para o usuário 'maria.silva'", null, now - h * 3_600_000);
   }
   record(db, "SUSPICIOUS_ACCESS", "MEDIUM", ip(), "Tentativa de acesso a /admin/config sem permissões", null, now - 7_200_000);
   const resolved = db.alerts[0];
@@ -74,14 +74,28 @@ function simulate(db: Db, scenario: string) {
   let events = 0;
   const add = (...args: Parameters<typeof record> extends [Db, ...infer R] ? R : never) => { events++; alerts.push(...record(db, ...args)); };
   switch (scenario) {
-    case "failed-login": add("FAILED_LOGIN", "LOW", ip(), "Login falhado para o utilizador 'maria.silva'", null, now); break;
-    case "brute-force": { const src = ip(); for (let i = 5; i >= 0; i--) add("FAILED_LOGIN", "MEDIUM", src, "Login falhado para o utilizador 'admin'", null, now - i * 2000); break; }
+    case "failed-login": add("FAILED_LOGIN", "LOW", ip(), "Login falhado para o usuário 'maria.silva'", null, now); break;
+    case "brute-force": { const src = ip(); for (let i = 5; i >= 0; i--) add("FAILED_LOGIN", "MEDIUM", src, "Login falhado para o usuário 'admin'", null, now - i * 2000); break; }
     case "abnormal-traffic": add("TRAFFIC", "HIGH", "192.168.1.10", "Aumento repentino de pedidos HTTP", 5000, now); break;
     case "suspicious-access": add("SUSPICIOUS_ACCESS", "MEDIUM", ip(), "Tentativa de acesso a /admin/config sem permissões", null, now); break;
-    case "admin-activity": add("ADMIN_ACTIVITY", "LOW", "192.168.1.5", "Permissões do utilizador 'joao.pereira' alteradas para ADMIN", null, now); break;
+    case "admin-activity": add("ADMIN_ACTIVITY", "LOW", "192.168.1.5", "Permissões do usuário 'joao.pereira' alteradas para ADMIN", null, now); break;
     default: throw [400, "Cenário desconhecido"];
   }
   return { scenario, eventsCreated: events, alertsGenerated: alerts.length, alertTitles: alerts.map((a) => a.title) };
+}
+
+// Findings from the log analyzer become events; MEDIUM and above also open an alert.
+function ingest(db: Db, body: Record<string, unknown>) {
+  const findings = (Array.isArray(body.findings) ? body.findings : []).slice(0, 100) as { kind: string; severity: Severity; ip: string; count: number; sample: string }[];
+  const alerts: Alert[] = [];
+  const now = Date.now();
+  for (const f of findings) {
+    const type: EventType = f.kind === "Força bruta" ? "FAILED_LOGIN" : "SUSPICIOUS_ACCESS";
+    const msg = `${f.kind} detectado em log (${f.count}×): ${String(f.sample).slice(0, 120)}`;
+    db.events.push({ id: ++db.seq, type, severity: f.severity, sourceIp: String(f.ip).slice(0, 45), message: msg, requestsPerMinute: null, occurredAt: iso(now) });
+    if (f.severity !== "LOW") alerts.push(alert(db, f.severity === "CRITICAL" || f.severity === "HIGH" ? "CRITICAL" : "MEDIUM", "LOG_ANALYZER", f.kind, msg, String(f.ip)));
+  }
+  return { scenario: "log-ingest", eventsCreated: findings.length, alertsGenerated: alerts.length, alertTitles: [...new Set(alerts.map((a) => a.title))] };
 }
 
 function summary(db: Db) {
@@ -112,6 +126,7 @@ function route(method: string, path: string, body: Record<string, unknown>, user
     Object.assign(a, { status: "RESOLVED", resolvedAt: iso(Date.now()), resolvedBy: user });
     out = a;
   } else if (method === "POST" && path.startsWith("/api/simulator/")) out = simulate(db, path.slice(15));
+  else if (method === "POST" && path === "/api/logs/ingest") out = ingest(db, body);
   else throw [404, "Não encontrado"];
   save(db);
   return out;
