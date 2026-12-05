@@ -1,8 +1,8 @@
-# 🛡️ CyberShield — Cybersecurity Platform
+# 🛡️ CyberShield — Security Event Management & Threat Simulation
 
-**Plataforma interativa de cibersegurança para monitorização, análise e simulação de ameaças digitais.**
+**Real-time security monitoring platform with event analysis, threat detection, and scenario simulation.**
 
-🇧🇷 Português | 🇬🇧 English
+> CyberShield demonstrates enterprise security operations through a production-ready dashboard. Monitor security events, detect threats in real-time, and simulate attack scenarios for training and testing.
 
 ---
 
@@ -10,9 +10,7 @@
 
 ## 📌 Sobre o projeto
 
-O CyberShield é uma plataforma de cibersegurança desenvolvida para demonstrar conceitos e funcionalidades relacionados com monitorização de segurança, análise de ameaças e simulação de cenários de risco.
-
-O projeto procura aproximar conceitos de segurança da informação de uma experiência prática e interativa, através de uma interface web que permite explorar diferentes funcionalidades de segurança.
+O CyberShield é uma plataforma de monitorização de segurança que permite analisar eventos em tempo real, detetar ameaças e simular cenários de cibersegurança. É um sistema completo para operações de segurança, com dashboard, análise de eventos e ferramentas de simulação.
 
 ## ✨ Funcionalidades
 
