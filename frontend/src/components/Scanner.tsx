@@ -59,7 +59,7 @@ export default function Scanner() {
             onChange={(e) => setUrl(e.target.value)}
           />
           <button className="primary" type="submit" disabled={loading || !url.trim() || !authorized}>
-            {loading ? "A analisar…" : "Analisar"}
+            {loading ? "Analisando…" : "Analisar"}
           </button>
         </form>
         <label className="check">
@@ -83,7 +83,7 @@ export default function Scanner() {
             <div className="result-meta">
               <h2>{result.finalUrl}</h2>
               <p className="muted">
-                HTTP {result.statusCode} · {new Date(result.scannedAt).toLocaleString("pt-PT")}
+                HTTP {result.statusCode} · {new Date(result.scannedAt).toLocaleString("pt-BR")}
               </p>
               <p>
                 <span className="badge sev-high">{counts("HIGH")} altas</span>{" "}
@@ -109,7 +109,7 @@ export default function Scanner() {
                 <p>
                   Protocolo <strong>{result.tls.protocol}</strong> · emitido por <strong>{result.tls.issuer}</strong> ·
                   expira em <strong>{result.tls.daysLeft} dias</strong>{" "}
-                  ({result.tls.expiresAt && new Date(result.tls.expiresAt).toLocaleDateString("pt-PT")})
+                  ({result.tls.expiresAt && new Date(result.tls.expiresAt).toLocaleDateString("pt-BR")})
                 </p>
               )}
             </section>

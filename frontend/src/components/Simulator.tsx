@@ -12,10 +12,10 @@ const SCENARIOS = [
     how: "Muitas máquinas (ou um bot) enviam pedidos em massa para sobrecarregar o serviço — padrão de DDoS ou scraping.",
     sample: "GET /api/produtos  ×5000/min  (média normal: ~300/min)" },
   { id: "suspicious-access", icon: "🚪", title: "Acesso suspeito", text: "Tentativa de acesso a uma área restrita. Gera um alerta médio.",
-    how: "Um utilizador sem permissão tenta abrir diretamente o URL de uma página de administração.",
+    how: "Um usuário sem permissão tenta abrir diretamente o URL de uma página de administração.",
     sample: "GET /admin/config  role=USER  → 403" },
-  { id: "admin-activity", icon: "⚙️", title: "Atividade administrativa", text: "Alteração de permissões. Fica registada, sem alerta.",
-    how: "Ação legítima de um administrador, mas sensível: fica no registo de auditoria para quem precisar rever.",
+  { id: "admin-activity", icon: "⚙️", title: "Atividade administrativa", text: "Alteração de permissões. Fica registrada, sem alerta.",
+    how: "Ação legítima de um administrador, mas sensível: fica no registro de auditoria para quem precisar rever.",
     sample: "PATCH /users/joao.pereira  role: USER → ADMIN" },
 ];
 
@@ -40,7 +40,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
     <>
       <section className="card">
         <h2>Simulador de eventos</h2>
-        <p className="muted">Ambiente de testes: gera eventos fictícios que passam pelo motor de deteção real.</p>
+        <p className="muted">Ambiente de testes: gera eventos fictícios que passam pelo motor de detecção real.</p>
       </section>
 
       <section className="scenarios">
@@ -55,7 +55,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
               <code>{s.sample}</code>
             </details>
             <button className="primary" disabled={busy !== null} onClick={() => run(s.id)}>
-              {busy === s.id ? "A simular…" : "Simular evento"}
+              {busy === s.id ? "Simulando…" : "Simular evento"}
             </button>
           </div>
         ))}

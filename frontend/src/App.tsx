@@ -4,8 +4,9 @@ import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 import Simulator from "./components/Simulator";
 import Scanner from "./components/Scanner";
+import LogAnalyzer from "./components/LogAnalyzer";
 
-type Tab = "dashboard" | "scanner" | "simulator";
+type Tab = "dashboard" | "logs" | "scanner" | "simulator";
 
 export default function App() {
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
@@ -38,6 +39,9 @@ export default function App() {
           <button className={tab === "dashboard" ? "tab active" : "tab"} onClick={() => setTab("dashboard")}>
             Dashboard
           </button>
+          <button className={tab === "logs" ? "tab active" : "tab"} onClick={() => setTab("logs")}>
+            Logs
+          </button>
           <button className={tab === "scanner" ? "tab active" : "tab"} onClick={() => setTab("scanner")}>
             Scanner
           </button>
@@ -57,7 +61,8 @@ export default function App() {
             <ol>
               <li><b>Simulador</b> — dispara um ataque (brute force, pico de tráfego, acesso suspeito…).</li>
               <li><b>Dashboard</b> — o motor de regras correlaciona os eventos e abre alertas por severidade.</li>
-              <li><b>Resolver</b> — o analista investiga e encerra o alerta; fica registado quem e quando.</li>
+              <li><b>Resolver</b> — o analista investiga e encerra o alerta; fica registrado quem e quando.</li>
+              <li><b>Logs</b> — cole o log de acesso do seu servidor e descubra ataques reais (SQLi, XSS, força bruta…).</li>
               <li><b>Scanner</b> — analisa os headers de segurança de qualquer URL pública.</li>
             </ol>
             <button className="primary" onClick={() => closeGuide("simulator")}>Simular um ataque</button>
@@ -65,6 +70,7 @@ export default function App() {
           </div>
         )}
         {tab === "dashboard" && <Dashboard />}
+        {tab === "logs" && <LogAnalyzer onSent={() => setTab("dashboard")} />}
         {tab === "scanner" && <Scanner />}
         {tab === "simulator" && <Simulator onDone={() => setTab("dashboard")} />}
       </main>

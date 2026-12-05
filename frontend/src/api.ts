@@ -117,6 +117,10 @@ export const resolveAlert = (id: number) => request<Alert>(`/api/alerts/${id}/re
 export const simulate = (scenario: string) =>
   request<SimulationResult>(`/api/simulator/${scenario}`, { method: "POST" });
 
+export interface LogFinding { kind: string; severity: Severity; ip: string; count: number; sample: string }
+export const ingestFindings = (findings: LogFinding[]) =>
+  request<SimulationResult>("/api/logs/ingest", { method: "POST", body: JSON.stringify({ findings }), headers: { "Content-Type": "application/json" } });
+
 export type FindingSeverity = "INFO" | "LOW" | "MEDIUM" | "HIGH";
 
 export interface Finding {

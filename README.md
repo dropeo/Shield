@@ -17,7 +17,8 @@ O CyberShield é uma plataforma de monitorização de segurança que permite ana
 - Dashboard de monitorização de segurança.
 - Visualização de indicadores e métricas.
 - Análise de ameaças e eventos.
-- Simulação de cenários de cibersegurança.
+- Simulação de ataques, com explicação de como cada um é feito e um exemplo de pedido.
+- **Analisador de logs:** cole um log nginx/Apache e detecte injeção de SQL, XSS, path traversal, varredura de arquivos sensíveis, scanners (sqlmap, Nikto…) e força bruta; os achados viram eventos e alertas no dashboard.
 - Interface interativa para exploração das funcionalidades.
 
 ## 🛠️ Tecnologias utilizadas
@@ -155,7 +156,8 @@ The project aims to make information security concepts more accessible through a
 - Security monitoring dashboard.
 - Metrics and indicators visualization.
 - Threat and event analysis.
-- Cybersecurity scenario simulation.
+- Attack simulation, explaining how each attack is carried out with a sample request.
+- **Log analyzer:** paste an nginx/Apache access log to detect SQL injection, XSS, path traversal, sensitive-file probing, scanners (sqlmap, Nikto…) and brute force; findings become events and alerts on the dashboard.
 - Interactive interface for exploring security features.
 
 ## 🛠️ Tech Stack
@@ -167,9 +169,7 @@ The project aims to make information security concepts more accessible through a
 
 ## 🖥️ Live Demo
 
-🚀 **Access the platform:** CyberShield — Live Demo
-
-The online demo will be available once hosting configuration is complete.
+🚀 **[CyberShield Demo · shield-system.vercel.app](https://shield-system.vercel.app)** — live demo with simulated data (login: `admin` / `analyst`, password: `demo1234`).
 
 ## 📷 Screenshots
 

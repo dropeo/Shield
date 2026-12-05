@@ -20,7 +20,7 @@ function SeverityBadge({ severity }: { severity: Severity }) {
   return <span className={`badge sev-${severity.toLowerCase()}`}>{SEVERITY_LABEL[severity]}</span>;
 }
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("pt-PT");
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR");
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -57,7 +57,7 @@ export default function Dashboard() {
 
   const chartData =
     summary?.hourly.map((h) => ({
-      hora: new Date(h.hour).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }),
+      hora: new Date(h.hour).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
       eventos: h.count,
     })) ?? [];
 

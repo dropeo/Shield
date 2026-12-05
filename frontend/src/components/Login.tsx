@@ -21,7 +21,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
       <form className="card login" onSubmit={handleSubmit}>
         <h1>🛡️ CyberShield</h1>
         <p className="muted">Plataforma SIEM · dados simulados</p>
-        <input placeholder="Utilizador" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <input placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
         <input
           type="password"
           placeholder="Palavra-passe"
