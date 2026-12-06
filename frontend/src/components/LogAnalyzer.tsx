@@ -127,7 +127,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
             </table>
           )}
           {DEMO && result.list.length > 0 && (
-            <div className="row" style={{ marginTop: 12 }}>
+            <div className="row mt">
               {sent ? <><span>{sent}</span><button className="primary" onClick={onSent}>Ver no dashboard</button></> : <button className="primary" onClick={send}>Enviar achados para o dashboard</button>}
             </div>
           )}

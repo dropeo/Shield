@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon, IconName } from "./Icon";
 import { simulate } from "../api";
 import { AttackRun, Outcome, loadHistory, newRun, saveHistory } from "../attacks";
 
@@ -6,20 +7,20 @@ const ACTOR = { atk: "atacante", srv: "servidor", ids: "shield" };
 const OUTCOME: Record<Outcome, string> = { blocked: "Bloqueado", partial: "Impacto parcial", compromised: "Comprometido", logged: "Registrado" };
 const time = (iso: string, plusMs = 0) => new Date(Date.parse(iso) + plusMs).toLocaleTimeString("pt-BR");
 
-const SCENARIOS = [
-  { id: "failed-login", icon: "🔑", title: "Login falhado", text: "Uma tentativa de autenticação incorreta.",
+const SCENARIOS: { id: string; icon: IconName; title: string; text: string; how: string; sample: string }[] = [
+  { id: "failed-login", icon: "key", title: "Login falhado", text: "Uma tentativa de autenticação incorreta.",
     how: "Alguém tenta entrar com uma senha errada. Sozinho é normal; só preocupa quando se repete.",
     sample: "POST /login  user=maria.silva  pass=******  → 401" },
-  { id: "brute-force", icon: "🔨", title: "Força bruta", text: "6 falhas de login do mesmo IP em 10 segundos. Deve gerar um alerta crítico.",
+  { id: "brute-force", icon: "hammer", title: "Força bruta", text: "6 falhas de login do mesmo IP em 10 segundos. Deve gerar um alerta crítico.",
     how: "Um script testa uma lista de senhas comuns contra a mesma conta, uma atrás da outra.",
     sample: "for p in senhas.txt: POST /login user=admin pass=$p  → 401 ×6" },
-  { id: "abnormal-traffic", icon: "📈", title: "Tráfego anormal", text: "Salto repentino para 5000 pedidos/min. Deve gerar um alerta médio.",
+  { id: "abnormal-traffic", icon: "traffic", title: "Tráfego anormal", text: "Salto repentino para 5000 pedidos/min. Deve gerar um alerta médio.",
     how: "Muitas máquinas (ou um bot) enviam pedidos em massa para sobrecarregar o serviço — padrão de DDoS ou scraping.",
     sample: "GET /api/produtos  ×5000/min  (média normal: ~300/min)" },
-  { id: "suspicious-access", icon: "🚪", title: "Acesso suspeito", text: "Tentativa de acesso a uma área restrita. Gera um alerta médio.",
+  { id: "suspicious-access", icon: "door", title: "Acesso suspeito", text: "Tentativa de acesso a uma área restrita. Gera um alerta médio.",
     how: "Um usuário sem permissão tenta abrir diretamente o URL de uma página de administração.",
     sample: "GET /admin/config  role=USER  → 403" },
-  { id: "admin-activity", icon: "⚙️", title: "Atividade administrativa", text: "Alteração de permissões. Fica registrada, sem alerta.",
+  { id: "admin-activity", icon: "gear", title: "Atividade administrativa", text: "Alteração de permissões. Fica registrada, sem alerta.",
     how: "Ação legítima de um administrador, mas sensível: fica no registro de auditoria para quem precisar rever.",
     sample: "PATCH /users/joao.pereira  role: USER → ADMIN" },
 ];
@@ -104,7 +105,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
       <section className="scenarios">
         {SCENARIOS.map((s) => (
           <div className="card scenario" key={s.id}>
-            <div className="icon">{s.icon}</div>
+            <div className="icon"><Icon name={s.icon} size={22} /></div>
             <h3>{s.title}</h3>
             <p className="muted">{s.text}</p>
             <details className="how">

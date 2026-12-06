@@ -86,14 +86,14 @@ export default function Dashboard() {
 
       <section className="card">
         <h2>Atividade por hora (últimas 24h)</h2>
-        <div style={{ width: "100%", height: 260 }}>
+        <div className="chart-box">
           <ResponsiveContainer>
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2a3447" />
-              <XAxis dataKey="hora" stroke="#8b97ad" fontSize={12} />
-              <YAxis allowDecimals={false} stroke="#8b97ad" fontSize={12} />
-              <Tooltip contentStyle={{ background: "#151b28", border: "1px solid #2a3447" }} />
-              <Bar dataKey="eventos" fill="#4f8cff" radius={[4, 4, 0, 0]} />
+              <CartesianGrid vertical={false} stroke="#1f2e48" />
+              <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} />
+              <YAxis allowDecimals={false} stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} />
+              <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 6 }} />
+              <Bar dataKey="eventos" fill="#c4a36a" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

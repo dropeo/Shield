@@ -2,6 +2,8 @@
 // ScannerService + HeaderAnalyzer + UrlGuard (same checks, scoring and grades).
 // Passive only: one GET per hop, no payloads. Private, loopback and link-local targets are refused.
 import dns from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
 
@@ -20,6 +22,29 @@ const privateIp = (ip) => {
     || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19));
 };
 
+// Resolves and validates at connect time, so a DNS answer that changes between the check in
+// guard() and the actual request (DNS rebinding) still cannot reach an internal address.
+function safeLookup(host, opts, cb) {
+  dns.lookup(host, { ...opts, all: true }).then((addrs) => {
+    if (!addrs.length || addrs.some((a) => privateIp(a.address))) return cb(Object.assign(new Error("private address"), { code: "EPRIVATE" }));
+    opts.all ? cb(null, addrs) : cb(null, addrs[0].address, addrs[0].family);
+  }, cb);
+}
+
+function request(url) {
+  return new Promise((resolve, reject) => {
+    const client = url.protocol === "https:" ? https : http;
+    const req = client.get(url, { lookup: safeLookup, timeout: 8000, headers: { "User-Agent": "CyberShield-Scanner/1.0 (passive header check)" } }, (res) => {
+      res.resume(); // headers only: never read the body
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(res.headers)) for (const x of [].concat(v)) headers.append(k, x);
+      resolve({ status: res.statusCode, headers });
+    });
+    req.on("timeout", () => req.destroy(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })));
+    req.on("error", reject);
+  });
+}
+
 async function guard(raw) {
   let u;
   try { u = new URL(raw); } catch { throw [400, "URL inválido"]; }
@@ -34,7 +59,7 @@ async function guard(raw) {
 
 function tlsInfo(host) {
   return new Promise((resolve) => {
-    const s = tls.connect({ host, port: 443, servername: host, timeout: 5000 }, () => {
+    const s = tls.connect({ host, port: 443, servername: host, timeout: 5000, lookup: safeLookup }, () => {
       const c = s.getPeerCertificate();
       const exp = c.valid_to ? new Date(c.valid_to) : null;
       resolve({ protocol: s.getProtocol(), issuer: c.issuer?.O || c.issuer?.CN || null, expiresAt: exp?.toISOString() ?? null,
@@ -107,6 +132,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
   const now = Date.now(), h = hits.get(ip) || { n: 0, reset: now + 60_000 };
   if (now > h.reset) Object.assign(h, { n: 0, reset: now + 60_000 });
+  if (hits.size > 5000) for (const [k, v] of hits) if (now > v.reset) hits.delete(k); // bound memory on warm instances
   hits.set(ip, h);
   if (++h.n > 10) return fail(429, "Demasiados pedidos. Aguarde um minuto.");
   const { url, authorized } = req.body || {};
@@ -117,21 +143,21 @@ export default async function handler(req, res) {
     let r;
     for (let hop = 0; ; hop++) {
       chain.push(target.href);
-      r = await fetch(target, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "CyberShield-Scanner/1.0 (passive header check)" } });
+      r = await request(target);
       const loc = r.headers.get("location");
       if (r.status < 300 || r.status >= 400 || !loc) break;
       if (hop === MAX_REDIRECTS) throw [400, "Demasiados redirecionamentos"];
       target = await guard(new URL(loc, target).href);
     }
-    r.body?.cancel();
-    const https = target.protocol === "https:";
-    const tlsI = https ? await tlsInfo(target.hostname) : null;
-    const { f, ok } = analyze(https, r.headers, r.headers.getSetCookie?.() || [], tlsI);
+    const isHttps = target.protocol === "https:";
+    const tlsI = isHttps ? await tlsInfo(target.hostname) : null;
+    const { f, ok } = analyze(isHttps, r.headers, r.headers.getSetCookie(), tlsI);
     const s = score(f);
     res.json({ url: chain[0], finalUrl: target.href, statusCode: r.status, redirectChain: chain, scannedAt: new Date().toISOString(),
       score: s, grade: grade(s), tls: tlsI, findings: f, passedChecks: ok, headers: Object.fromEntries(r.headers) });
   } catch (e) {
     if (Array.isArray(e)) return fail(e[0], e[1]);
-    fail(502, "Não foi possível contactar o site: " + (e.cause?.code || e.name || "erro"));
+    if (e.code === "EPRIVATE") return fail(400, "Endereços internos ou privados não podem ser analisados");
+    fail(502, "Não foi possível contactar o site: " + (e.code || e.name || "erro"));
   }
 }

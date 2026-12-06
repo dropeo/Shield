@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { DEMO, login, LoginResponse } from "../api";
+import { Icon } from "./Icon";
 
 export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void }) {
   const [username, setUsername] = useState("");
@@ -19,7 +20,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
   return (
     <div className="login-wrap">
       <form className="card login" onSubmit={handleSubmit}>
-        <h1>🛡️ CyberShield</h1>
+        <h1><Icon name="shield" size={26} /> CyberShield</h1>
         <p className="muted">Plataforma SIEM · dados simulados</p>
         <input placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
         <input
