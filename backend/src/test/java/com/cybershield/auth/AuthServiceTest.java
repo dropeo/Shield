@@ -34,7 +34,7 @@ class AuthServiceTest {
         when(jwtService.generateToken("admin", Role.ADMIN)).thenReturn("jwt-token");
         when(jwtService.getExpirationMs()).thenReturn(3600000L);
 
-        LoginResponse res = authService.login(new LoginRequest("admin", "admin123"));
+        LoginResponse res = authService.login(new LoginRequest("admin", "admin123"), "10.0.0.1");
 
         assertEquals("jwt-token", res.token());
         assertEquals(Role.ADMIN, res.role());
@@ -46,7 +46,24 @@ class AuthServiceTest {
         when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
 
         assertThrows(BadCredentialsException.class,
-                () -> authService.login(new LoginRequest("admin", "wrong")));
+                () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.1"));
         verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void fiveWrongPasswordsLockTheLoginForThatIp() {
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
+        for (int i = 0; i < 5; i++) {
+            assertThrows(BadCredentialsException.class,
+                    () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.9"));
+        }
+
+        var locked = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> authService.login(new LoginRequest("admin", "admin123"), "10.0.0.9"));
+        assertEquals(429, locked.getStatusCode().value());
+        verify(authenticationManager, times(5)).authenticate(any());
+        // outro IP não fica bloqueado
+        assertThrows(BadCredentialsException.class,
+                () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.10"));
     }
 }
