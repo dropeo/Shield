@@ -53,7 +53,12 @@ public final class UrlGuard {
         return uri;
     }
 
-    /** Resolve o domínio e recusa se QUALQUER endereço for interno. Devolve um endereço seguro. */
+    /**
+     * Resolve o domínio e recusa se QUALQUER endereço for interno. Devolve um endereço seguro.
+     * shortcut: o HttpClient volta a resolver o DNS ao ligar, por isso um DNS rebinding entre esta
+     * verificação e a ligação não é coberto; para expor o backend publicamente, ligar ao IP
+     * validado (ou usar um proxy de saída). A demo pública usa api/scanner/scan.js, que valida na ligação.
+     */
     public static InetAddress resolveSafe(String host) {
         InetAddress[] all;
         try {
@@ -79,7 +84,9 @@ public final class UrlGuard {
             int b0 = b[0] & 0xFF;
             int b1 = b[1] & 0xFF;
             return b0 == 0                       // 0.0.0.0/8
-                    || (b0 == 100 && (b1 & 0xC0) == 0x40); // 100.64.0.0/10 (CGNAT)
+                    || b0 >= 240                     // 240.0.0.0/4 (reservado) e broadcast
+                    || (b0 == 100 && (b1 & 0xC0) == 0x40) // 100.64.0.0/10 (CGNAT)
+                    || (b0 == 198 && (b1 & 0xFE) == 18);  // 198.18.0.0/15 (benchmarking)
         }
         return (b[0] & 0xFE) == 0xFC;            // fc00::/7 (IPv6 privado)
     }

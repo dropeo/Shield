@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LoginResponse, loadSession, saveSession } from "./api";
 import Login from "./components/Login";
+import { Icon } from "./components/Icon";
 import Dashboard from "./components/Dashboard";
 import Simulator from "./components/Simulator";
 import Scanner from "./components/Scanner";
@@ -34,7 +35,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">🛡️ CyberShield</div>
+        <div className="brand"><Icon name="shield" size={22} /> CyberShield</div>
         <nav>
           <button className={tab === "dashboard" ? "tab active" : "tab"} onClick={() => setTab("dashboard")}>
             Dashboard

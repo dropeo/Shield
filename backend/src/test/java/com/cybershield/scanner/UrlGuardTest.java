@@ -21,6 +21,10 @@ class UrlGuardTest {
         assertTrue(blocked("192.168.1.1"));
         assertTrue(blocked("169.254.169.254"));
         assertTrue(blocked("100.64.0.1"));
+        assertTrue(blocked("198.18.0.1"));
+        assertTrue(blocked("240.0.0.1"));
+        assertTrue(blocked("255.255.255.255"));
+        assertTrue(blocked("::ffff:127.0.0.1"));
         assertTrue(blocked("0.0.0.0"));
         assertTrue(blocked("::1"));
         assertTrue(blocked("fd00::1"));
