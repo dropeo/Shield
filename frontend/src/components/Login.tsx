@@ -1,11 +1,17 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { DEMO, login, LoginResponse } from "../api";
 import { Icon } from "./Icon";
+import { tilt } from "../tilt";
+
+// Escudo holográfico: o mesmo contorno em camadas de profundidade
+const SHIELD = "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z";
 
 export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const card = useRef<HTMLFormElement>(null);
+  useEffect(() => (card.current ? tilt(card.current, 8) : undefined), []);
 
   async function signIn(user: string, pass: string) {
     setError(null);
@@ -18,7 +24,16 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
 
   return (
     <div className="login-wrap">
-      <form className="card login" onSubmit={(e: FormEvent) => { e.preventDefault(); signIn(username, password); }}>
+      <form ref={card} className="card login" onSubmit={(e: FormEvent) => { e.preventDefault(); signIn(username, password); }}>
+        <span className="glare" aria-hidden="true" />
+        <div className="emblem" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <svg key={i} viewBox="0 0 24 24" style={{ transform: `translateZ(${i * 14}px)`, opacity: 0.25 + i * 0.18 }}>
+              <path d={SHIELD} />
+              {i === 4 && <path d="M8.5 12.2l2.4 2.4 4.6-4.8" />}
+            </svg>
+          ))}
+        </div>
         <h1><Icon name="shield" size={26} /> CyberShield</h1>
         <p className="muted">Plataforma SIEM · dados simulados</p>
         <input placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
