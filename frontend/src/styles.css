@@ -73,6 +73,15 @@ th { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .
 .login-wrap { min-height: 100svh; display: grid; place-items: center; padding: 16px; }
 .login-wrap { background: radial-gradient(circle at 50% 0%, rgba(196,163,106,.08), transparent 55%), var(--bg); }
 .login { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; text-align: center; margin: 0; padding: 36px 32px; }
+/* 3D: a página dá a perspetiva, o cartão inclina (tilt.ts) e o escudo sai do cartão em camadas */
+.login-wrap { perspective: 1100px; }
+.login { position: relative; transform-style: preserve-3d; box-shadow: 0 40px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05); }
+.login > :not(.glare, .emblem) { transform: translateZ(18px); }
+.login .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.emblem { position: relative; width: 72px; height: 80px; margin: -4px auto 4px; transform-style: preserve-3d; animation: hover-y 6s ease-in-out infinite alternate; }
+.emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--primary); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(196, 163, 106, .35)); }
+@keyframes hover-y { from { transform: rotateY(-14deg) rotateX(6deg); } to { transform: rotateY(14deg) rotateX(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .emblem { animation: none; } }
 .login h1 { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.7rem; color: #f4efe4; }
 .login h1 .svg-icon { color: var(--primary); }
 input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: border-color .15s, box-shadow .15s; }
