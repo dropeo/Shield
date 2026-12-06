@@ -7,11 +7,10 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function signIn(user: string, pass: string) {
     setError(null);
     try {
-      onLogin(await login(username, password));
+      onLogin(await login(user, pass));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -19,7 +18,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
 
   return (
     <div className="login-wrap">
-      <form className="card login" onSubmit={handleSubmit}>
+      <form className="card login" onSubmit={(e: FormEvent) => { e.preventDefault(); signIn(username, password); }}>
         <h1><Icon name="shield" size={26} /> CyberShield</h1>
         <p className="muted">Plataforma SIEM · dados simulados</p>
         <input placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -34,9 +33,9 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
         {DEMO && (
           <p className="muted">
             Demo:{" "}
-            <a href="#" onClick={(e) => { e.preventDefault(); setUsername("admin"); setPassword("demo1234"); }}>admin</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); signIn("admin", "demo1234"); }}>admin</a>
             {" · "}
-            <a href="#" onClick={(e) => { e.preventDefault(); setUsername("analyst"); setPassword("demo1234"); }}>analyst</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); signIn("analyst", "demo1234"); }}>analyst</a>
             {" · senha demo1234"}
           </p>
         )}
