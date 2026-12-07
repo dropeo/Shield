@@ -45,15 +45,15 @@ function request(url) {
   });
 }
 
-async function guard(raw) {
+async function guard(raw, L) {
   let u;
-  try { u = new URL(raw); } catch { throw [400, "URL inválido"]; }
-  if (!["http:", "https:"].includes(u.protocol)) throw [400, "Só são aceites URLs http ou https"];
-  if (u.port && !["80", "443"].includes(u.port)) throw [400, "Só são aceites as portas 80 e 443"];
-  if (u.username || u.password) throw [400, "URLs com credenciais não são aceites"];
+  try { u = new URL(raw); } catch { throw [400, L("URL inválido", "Invalid URL")]; }
+  if (!["http:", "https:"].includes(u.protocol)) throw [400, L("Só são aceites URLs http ou https", "Only http or https URLs are accepted")];
+  if (u.port && !["80", "443"].includes(u.port)) throw [400, L("Só são aceites as portas 80 e 443", "Only ports 80 and 443 are accepted")];
+  if (u.username || u.password) throw [400, L("URLs com credenciais não são aceites", "URLs with credentials are not accepted")];
   const host = u.hostname.replace(/^\[|\]$/g, "");
-  const ips = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true }).catch(() => { throw [400, "Domínio não encontrado"]; })).map((r) => r.address);
-  if (!ips.length || ips.some(privateIp)) throw [400, "Endereços internos ou privados não podem ser analisados"];
+  const ips = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true }).catch(() => { throw [400, L("Domínio não encontrado", "Domain not found")]; })).map((r) => r.address);
+  if (!ips.length || ips.some(privateIp)) throw [400, L("Endereços internos ou privados não podem ser analisados", "Internal or private addresses cannot be scanned")];
   return u;
 }
 
@@ -71,53 +71,54 @@ function tlsInfo(host) {
   });
 }
 
-function analyze(https, h, cookies, tlsI) {
+// L(pt, en): findings and errors come back in the language the page sent (pt or en; default pt).
+function analyze(https, h, cookies, tlsI, L) {
   const f = [], ok = [];
   const F = (category, severity, title, description, recommendation) => f.push({ category, severity, title, description, recommendation });
   const get = (n) => (h.get(n) || "").trim() || null;
-  if (https) ok.push("Ligação cifrada (HTTPS)");
-  else F("Transporte", "HIGH", "Site sem HTTPS", "A página é servida em HTTP simples: tudo o que o utilizador envia ou recebe pode ser lido ou alterado por quem estiver no caminho.", "Ativar HTTPS com um certificado válido (por exemplo Let's Encrypt) e redirecionar todo o tráfego HTTP para HTTPS.");
+  if (https) ok.push(L("Ligação cifrada (HTTPS)", "Encrypted connection (HTTPS)"));
+  else F(L("Transporte", "Transport"), "HIGH", L("Site sem HTTPS", "Site without HTTPS"), L("A página é servida em HTTP simples: tudo o que o utilizador envia ou recebe pode ser lido ou alterado por quem estiver no caminho.", "The page is served over plain HTTP: anything the user sends or receives can be read or changed by anyone on the path."), L("Ativar HTTPS com um certificado válido (por exemplo Let's Encrypt) e redirecionar todo o tráfego HTTP para HTTPS.", "Enable HTTPS with a valid certificate (for example Let's Encrypt) and redirect all HTTP traffic to HTTPS."));
   if (https) {
     const v = get("strict-transport-security");
-    if (!v) F("Transporte", "MEDIUM", "HSTS em falta", "Sem Strict-Transport-Security, um atacante na rede pode forçar o browser a usar HTTP (ataque de downgrade).", "Adicionar Strict-Transport-Security: max-age=31536000; includeSubDomains.");
-    else { const age = Number(/max-age\s*=\s*(\d+)/i.exec(v)?.[1] || 0); age < HSTS_MIN ? F("Transporte", "LOW", "HSTS com validade curta", `max-age é de ${age} segundos; o recomendado é pelo menos 6 meses.`, "Aumentar max-age para 31536000 (1 ano).") : ok.push("HSTS ativo"); }
+    if (!v) F(L("Transporte", "Transport"), "MEDIUM", L("HSTS em falta", "Missing HSTS"), L("Sem Strict-Transport-Security, um atacante na rede pode forçar o browser a usar HTTP (ataque de downgrade).", "Without Strict-Transport-Security, an attacker on the network can force the browser onto HTTP (downgrade attack)."), L("Adicionar Strict-Transport-Security: max-age=31536000; includeSubDomains.", "Add Strict-Transport-Security: max-age=31536000; includeSubDomains."));
+    else { const age = Number(/max-age\s*=\s*(\d+)/i.exec(v)?.[1] || 0); age < HSTS_MIN ? F(L("Transporte", "Transport"), "LOW", L("HSTS com validade curta", "Short HSTS lifetime"), L(`max-age é de ${age} segundos; o recomendado é pelo menos 6 meses.`, `max-age is ${age} seconds; at least 6 months is recommended.`), L("Aumentar max-age para 31536000 (1 ano).", "Raise max-age to 31536000 (1 year).")) : ok.push(L("HSTS ativo", "HSTS enabled")); }
   }
   const csp = get("content-security-policy");
-  if (!csp) F("Cabeçalhos", "MEDIUM", "Content-Security-Policy em falta", "A CSP é a principal defesa em profundidade contra XSS: define de onde a página pode carregar scripts e recursos.", "Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário.");
-  else if (/unsafe-(inline|eval)/i.test(csp)) F("Cabeçalhos", "LOW", "CSP permite 'unsafe-inline' ou 'unsafe-eval'", "Isto enfraquece muito a proteção contra XSS.", "Remover estas diretivas e usar nonces ou hashes para scripts inline.");
-  else ok.push("Content-Security-Policy definida");
-  if (get("x-frame-options") || /frame-ancestors/i.test(csp || "")) ok.push("Proteção contra clickjacking");
-  else F("Cabeçalhos", "MEDIUM", "Sem proteção contra clickjacking", "Outro site pode embeber esta página num iframe e enganar o utilizador para clicar em coisas escondidas.", "Adicionar X-Frame-Options: DENY ou a diretiva CSP frame-ancestors 'none'.");
+  if (!csp) F(L("Cabeçalhos", "Headers"), "MEDIUM", L("Content-Security-Policy em falta", "Missing Content-Security-Policy"), L("A CSP é a principal defesa em profundidade contra XSS: define de onde a página pode carregar scripts e recursos.", "CSP is the main defence in depth against XSS: it sets where the page may load scripts and resources from."), L("Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário.", "Set a strict CSP, for example default-src 'self', and open up only what is needed."));
+  else if (/unsafe-(inline|eval)/i.test(csp)) F(L("Cabeçalhos", "Headers"), "LOW", L("CSP permite 'unsafe-inline' ou 'unsafe-eval'", "CSP allows 'unsafe-inline' or 'unsafe-eval'"), L("Isto enfraquece muito a proteção contra XSS.", "This greatly weakens XSS protection."), L("Remover estas diretivas e usar nonces ou hashes para scripts inline.", "Remove these directives and use nonces or hashes for inline scripts."));
+  else ok.push(L("Content-Security-Policy definida", "Content-Security-Policy set"));
+  if (get("x-frame-options") || /frame-ancestors/i.test(csp || "")) ok.push(L("Proteção contra clickjacking", "Clickjacking protection"));
+  else F(L("Cabeçalhos", "Headers"), "MEDIUM", L("Sem proteção contra clickjacking", "No clickjacking protection"), L("Outro site pode embeber esta página num iframe e enganar o utilizador para clicar em coisas escondidas.", "Another site can embed this page in an iframe and trick the user into clicking hidden things."), L("Adicionar X-Frame-Options: DENY ou a diretiva CSP frame-ancestors 'none'.", "Add X-Frame-Options: DENY or the CSP directive frame-ancestors 'none'."));
   if ((get("x-content-type-options") || "").toLowerCase() === "nosniff") ok.push("X-Content-Type-Options: nosniff");
-  else F("Cabeçalhos", "LOW", "X-Content-Type-Options em falta", "Sem 'nosniff', alguns browsers tentam adivinhar o tipo de ficheiro, o que pode transformar uploads em scripts executáveis.", "Adicionar o cabeçalho X-Content-Type-Options: nosniff.");
-  if (get("referrer-policy")) ok.push("Referrer-Policy definido");
-  else F("Privacidade", "LOW", "Referrer-Policy em falta", "Sem esta política, o browser pode enviar o URL completo (com parâmetros) a sites externos.", "Adicionar Referrer-Policy: strict-origin-when-cross-origin (ou mais restritivo).");
-  if (get("permissions-policy")) ok.push("Permissions-Policy definido");
-  else F("Cabeçalhos", "INFO", "Permissions-Policy em falta", "Permite limitar o acesso a câmara, microfone, geolocalização, etc.", "Definir uma Permissions-Policy que desative o que o site não usa.");
+  else F(L("Cabeçalhos", "Headers"), "LOW", L("X-Content-Type-Options em falta", "Missing X-Content-Type-Options"), L("Sem 'nosniff', alguns browsers tentam adivinhar o tipo de ficheiro, o que pode transformar uploads em scripts executáveis.", "Without 'nosniff', some browsers guess the file type, which can turn uploads into executable scripts."), L("Adicionar o cabeçalho X-Content-Type-Options: nosniff.", "Add the header X-Content-Type-Options: nosniff."));
+  if (get("referrer-policy")) ok.push(L("Referrer-Policy definido", "Referrer-Policy set"));
+  else F(L("Privacidade", "Privacy"), "LOW", L("Referrer-Policy em falta", "Missing Referrer-Policy"), L("Sem esta política, o browser pode enviar o URL completo (com parâmetros) a sites externos.", "Without this policy, the browser may send the full URL (with parameters) to external sites."), L("Adicionar Referrer-Policy: strict-origin-when-cross-origin (ou mais restritivo).", "Add Referrer-Policy: strict-origin-when-cross-origin (or stricter)."));
+  if (get("permissions-policy")) ok.push(L("Permissions-Policy definido", "Permissions-Policy set"));
+  else F(L("Cabeçalhos", "Headers"), "INFO", L("Permissions-Policy em falta", "Missing Permissions-Policy"), L("Permite limitar o acesso a câmara, microfone, geolocalização, etc.", "Lets you limit access to camera, microphone, geolocation, etc."), L("Definir uma Permissions-Policy que desative o que o site não usa.", "Set a Permissions-Policy that turns off what the site does not use."));
   const server = get("server"), powered = get("x-powered-by");
-  if (server && /\d/.test(server)) F("Informação exposta", "LOW", "Versão do servidor visível", `O cabeçalho Server revela '${server}', o que ajuda atacantes a procurar falhas dessa versão.`, "Ocultar a versão (ex.: server_tokens off no nginx, ServerTokens Prod no Apache).");
-  if (powered) F("Informação exposta", "LOW", "Tecnologia visível (X-Powered-By)", `O cabeçalho revela '${powered}'.`, "Remover o cabeçalho X-Powered-By na configuração da aplicação ou do servidor.");
-  if (!(server && /\d/.test(server)) && !powered) ok.push("Sem versões de software expostas nos cabeçalhos");
-  if (get("access-control-allow-origin") === "*") F("CORS", "INFO", "CORS aberto a qualquer origem", "Access-Control-Allow-Origin: * permite que qualquer site leia as respostas. É normal em APIs públicas, mas arriscado se a resposta for privada.", "Restringir à lista de origens que realmente precisam.");
+  if (server && /\d/.test(server)) F(L("Informação exposta", "Information exposure"), "LOW", L("Versão do servidor visível", "Server version visible"), L(`O cabeçalho Server revela '${server}', o que ajuda atacantes a procurar falhas dessa versão.`, `The Server header reveals '${server}', which helps attackers look for flaws in that version.`), L("Ocultar a versão (ex.: server_tokens off no nginx, ServerTokens Prod no Apache).", "Hide the version (e.g. server_tokens off in nginx, ServerTokens Prod in Apache)."));
+  if (powered) F(L("Informação exposta", "Information exposure"), "LOW", L("Tecnologia visível (X-Powered-By)", "Technology visible (X-Powered-By)"), L(`O cabeçalho revela '${powered}'.`, `The header reveals '${powered}'.`), L("Remover o cabeçalho X-Powered-By na configuração da aplicação ou do servidor.", "Remove the X-Powered-By header in the app or server config."));
+  if (!(server && /\d/.test(server)) && !powered) ok.push(L("Sem versões de software expostas nos cabeçalhos", "No software versions exposed in headers"));
+  if (get("access-control-allow-origin") === "*") F("CORS", "INFO", L("CORS aberto a qualquer origem", "CORS open to any origin"), L("Access-Control-Allow-Origin: * permite que qualquer site leia as respostas. É normal em APIs públicas, mas arriscado se a resposta for privada.", "Access-Control-Allow-Origin: * lets any site read the responses. Normal for public APIs, risky if the response is private."), L("Restringir à lista de origens que realmente precisam.", "Restrict it to the origins that really need it."));
   if (cookies.length) {
     const miss = (test) => cookies.filter((c) => !test(c.split(";").slice(1).map((a) => a.trim().toLowerCase()))).map((c) => c.split("=")[0].trim());
     const noSecure = https ? miss((a) => a.includes("secure")) : [], noHttp = miss((a) => a.includes("httponly")), noSame = miss((a) => a.some((x) => x.startsWith("samesite")));
-    if (noSecure.length) F("Cookies", "MEDIUM", "Cookies sem flag Secure", `Podem ser enviados em ligações não cifradas. Cookies: ${noSecure.join(", ")}.`, "Adicionar o atributo Secure.");
-    if (noHttp.length) F("Cookies", "LOW", "Cookies sem flag HttpOnly", `Um script injetado (XSS) consegue lê-los. Cookies: ${noHttp.join(", ")}.`, "Adicionar HttpOnly a cookies que o JavaScript não precisa de ler.");
-    if (noSame.length) F("Cookies", "LOW", "Cookies sem SameSite", `Maior exposição a ataques CSRF. Cookies: ${noSame.join(", ")}.`, "Adicionar SameSite=Lax ou Strict.");
-    if (!noSecure.length && !noHttp.length && !noSame.length) ok.push("Cookies com flags de segurança");
+    if (noSecure.length) F("Cookies", "MEDIUM", L("Cookies sem flag Secure", "Cookies without the Secure flag"), L(`Podem ser enviados em ligações não cifradas. Cookies: ${noSecure.join(", ")}.`, `They can be sent over unencrypted connections. Cookies: ${noSecure.join(", ")}.`), L("Adicionar o atributo Secure.", "Add the Secure attribute."));
+    if (noHttp.length) F("Cookies", "LOW", L("Cookies sem flag HttpOnly", "Cookies without the HttpOnly flag"), L(`Um script injetado (XSS) consegue lê-los. Cookies: ${noHttp.join(", ")}.`, `An injected script (XSS) can read them. Cookies: ${noHttp.join(", ")}.`), L("Adicionar HttpOnly a cookies que o JavaScript não precisa de ler.", "Add HttpOnly to cookies JavaScript does not need to read."));
+    if (noSame.length) F("Cookies", "LOW", L("Cookies sem SameSite", "Cookies without SameSite"), L(`Maior exposição a ataques CSRF. Cookies: ${noSame.join(", ")}.`, `More exposure to CSRF attacks. Cookies: ${noSame.join(", ")}.`), L("Adicionar SameSite=Lax ou Strict.", "Add SameSite=Lax or Strict."));
+    if (!noSecure.length && !noHttp.length && !noSame.length) ok.push(L("Cookies com flags de segurança", "Cookies have security flags"));
   }
   if (tlsI) {
-    if (tlsI.error) F("TLS", "HIGH", "Falha na verificação do certificado/TLS", "A ligação segura não foi validada: " + tlsI.error, "Verificar se o certificado é válido, não expirou, cobre este domínio e inclui a cadeia completa.");
+    if (tlsI.error) F("TLS", "HIGH", L("Falha na verificação do certificado/TLS", "Certificate/TLS check failed"), L("A ligação segura não foi validada: ", "The secure connection could not be validated: ") + tlsI.error, L("Verificar se o certificado é válido, não expirou, cobre este domínio e inclui a cadeia completa.", "Check the certificate is valid, not expired, covers this domain and includes the full chain."));
     else {
-      ok.push(`Certificado válido e de confiança (${tlsI.issuer})`);
+      ok.push(L(`Certificado válido e de confiança (${tlsI.issuer})`, `Valid, trusted certificate (${tlsI.issuer})`));
       const d = tlsI.daysLeft ?? Infinity;
-      if (d < 0) F("TLS", "HIGH", "Certificado expirado", `O certificado expirou há ${-d} dia(s).`, "Renovar o certificado imediatamente.");
-      else if (d < 14) F("TLS", "MEDIUM", "Certificado perto de expirar", `Faltam ${d} dia(s) para expirar.`, "Renovar já e automatizar a renovação.");
-      else if (d < 30) F("TLS", "LOW", "Certificado expira em breve", `Faltam ${d} dias.`, "Confirmar que a renovação automática está a funcionar.");
-      else ok.push(`Certificado válido por mais ${d} dias`);
-      if (["TLSv1", "TLSv1.1", "SSLv3"].includes(tlsI.protocol)) F("TLS", "HIGH", `Protocolo TLS obsoleto (${tlsI.protocol})`, "Versões antigas têm falhas conhecidas.", "Desativar TLS 1.0/1.1 e usar TLS 1.2 ou 1.3.");
-      else if (tlsI.protocol) ok.push("Protocolo moderno: " + tlsI.protocol);
+      if (d < 0) F("TLS", "HIGH", L("Certificado expirado", "Expired certificate"), L(`O certificado expirou há ${-d} dia(s).`, `The certificate expired ${-d} day(s) ago.`), L("Renovar o certificado imediatamente.", "Renew the certificate now."));
+      else if (d < 14) F("TLS", "MEDIUM", L("Certificado perto de expirar", "Certificate about to expire"), L(`Faltam ${d} dia(s) para expirar.`, `${d} day(s) left before it expires.`), L("Renovar já e automatizar a renovação.", "Renew now and automate renewal."));
+      else if (d < 30) F("TLS", "LOW", L("Certificado expira em breve", "Certificate expires soon"), L(`Faltam ${d} dias.`, `${d} days left.`), L("Confirmar que a renovação automática está a funcionar.", "Check that automatic renewal is working."));
+      else ok.push(L(`Certificado válido por mais ${d} dias`, `Certificate valid for ${d} more days`));
+      if (["TLSv1", "TLSv1.1", "SSLv3"].includes(tlsI.protocol)) F("TLS", "HIGH", L(`Protocolo TLS obsoleto (${tlsI.protocol})`, `Outdated TLS protocol (${tlsI.protocol})`), L("Versões antigas têm falhas conhecidas.", "Old versions have known flaws."), L("Desativar TLS 1.0/1.1 e usar TLS 1.2 ou 1.3.", "Turn off TLS 1.0/1.1 and use TLS 1.2 or 1.3."));
+      else if (tlsI.protocol) ok.push(L("Protocolo moderno: ", "Modern protocol: ") + tlsI.protocol);
     }
   }
   return { f, ok };
@@ -128,17 +129,18 @@ const grade = (s) => (s >= 90 ? "A" : s >= 80 ? "B" : s >= 65 ? "C" : s >= 50 ? 
 
 export default async function handler(req, res) {
   const fail = (status, error) => res.status(status).json({ error });
-  if (req.method !== "POST") return fail(405, "Método não suportado");
+  const L = (pt, en) => (req.body?.lang === "en" ? en : pt);
+  if (req.method !== "POST") return fail(405, L("Método não suportado", "Method not allowed"));
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
   const now = Date.now(), h = hits.get(ip) || { n: 0, reset: now + 60_000 };
   if (now > h.reset) Object.assign(h, { n: 0, reset: now + 60_000 });
   if (hits.size > 5000) for (const [k, v] of hits) if (now > v.reset) hits.delete(k); // bound memory on warm instances
   hits.set(ip, h);
-  if (++h.n > 10) return fail(429, "Demasiados pedidos. Aguarde um minuto.");
+  if (++h.n > 10) return fail(429, L("Demasiados pedidos. Aguarde um minuto.", "Too many requests. Wait a minute."));
   const { url, authorized } = req.body || {};
-  if (authorized !== true) return fail(400, "Confirme que tem autorização para analisar este site");
+  if (authorized !== true) return fail(400, L("Confirme que tem autorização para analisar este site", "Confirm you are authorised to scan this site"));
   try {
-    let target = await guard(String(url || "").trim());
+    let target = await guard(String(url || "").trim(), L);
     const chain = [];
     let r;
     for (let hop = 0; ; hop++) {
@@ -146,18 +148,18 @@ export default async function handler(req, res) {
       r = await request(target);
       const loc = r.headers.get("location");
       if (r.status < 300 || r.status >= 400 || !loc) break;
-      if (hop === MAX_REDIRECTS) throw [400, "Demasiados redirecionamentos"];
-      target = await guard(new URL(loc, target).href);
+      if (hop === MAX_REDIRECTS) throw [400, L("Demasiados redirecionamentos", "Too many redirects")];
+      target = await guard(new URL(loc, target).href, L);
     }
     const isHttps = target.protocol === "https:";
     const tlsI = isHttps ? await tlsInfo(target.hostname) : null;
-    const { f, ok } = analyze(isHttps, r.headers, r.headers.getSetCookie(), tlsI);
+    const { f, ok } = analyze(isHttps, r.headers, r.headers.getSetCookie(), tlsI, L);
     const s = score(f);
     res.json({ url: chain[0], finalUrl: target.href, statusCode: r.status, redirectChain: chain, scannedAt: new Date().toISOString(),
       score: s, grade: grade(s), tls: tlsI, findings: f, passedChecks: ok, headers: Object.fromEntries(r.headers) });
   } catch (e) {
     if (Array.isArray(e)) return fail(e[0], e[1]);
-    if (e.code === "EPRIVATE") return fail(400, "Endereços internos ou privados não podem ser analisados");
-    fail(502, "Não foi possível contactar o site: " + (e.code || e.name || "erro"));
+    if (e.code === "EPRIVATE") return fail(400, L("Endereços internos ou privados não podem ser analisados", "Internal or private addresses cannot be scanned"));
+    fail(502, L("Não foi possível contactar o site: ", "Could not reach the site: ") + (e.code || e.name || L("erro", "error")));
   }
 }

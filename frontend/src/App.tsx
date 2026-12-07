@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoginResponse, loadSession, saveSession } from "./api";
 import Login from "./components/Login";
 import { Icon } from "./components/Icon";
@@ -6,10 +6,14 @@ import Dashboard from "./components/Dashboard";
 import Simulator from "./components/Simulator";
 import Scanner from "./components/Scanner";
 import LogAnalyzer from "./components/LogAnalyzer";
+import LangSwitch from "./components/LangSwitch";
+import { tr, useLang } from "./i18n";
 
 type Tab = "dashboard" | "logs" | "scanner" | "simulator";
 
 export default function App() {
+  const lang = useLang();
+  useEffect(() => { document.title = tr("CyberShield · SIEM", "CyberShield · SIEM"); }, [lang]);
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
   const [tab, setTab] = useState<Tab>("dashboard");
   const [showGuide, setShowGuide] = useState(!localStorage.getItem("shield_guide_seen"));
@@ -47,27 +51,28 @@ export default function App() {
             Scanner
           </button>
           <button className={tab === "simulator" ? "tab active" : "tab"} onClick={() => setTab("simulator")}>
-            Simulador
+            {tr("Simulador", "Simulator")}
           </button>
         </nav>
         <div className="user">
           {session.username} <span className="badge role">{session.role}</span>
-          <button className="ghost" onClick={handleLogout}>Sair</button>
+          <LangSwitch />
+          <button className="ghost" onClick={handleLogout}>{tr("Sair", "Sign out")}</button>
         </div>
       </header>
       <main className="content">
         {showGuide && (
           <div className="card guide">
-            <strong>Como funciona</strong>
+            <strong>{tr("Como funciona", "How it works")}</strong>
             <ol>
-              <li><b>Simulador</b> — dispara um ataque (brute force, pico de tráfego, acesso suspeito…).</li>
-              <li><b>Dashboard</b> — o motor de regras correlaciona os eventos e abre alertas por severidade.</li>
-              <li><b>Resolver</b> — o analista investiga e encerra o alerta; fica registrado quem e quando.</li>
-              <li><b>Logs</b> — cole o log de acesso do seu servidor e descubra ataques reais (SQLi, XSS, força bruta…).</li>
-              <li><b>Scanner</b> — analisa os headers de segurança de qualquer URL pública.</li>
+              <li><b>{tr("Simulador", "Simulator")}</b> — {tr("dispara um ataque (brute force, pico de tráfego, acesso suspeito…).", "launches an attack (brute force, traffic spike, suspicious access…).")}</li>
+              <li><b>Dashboard</b> — {tr("o motor de regras correlaciona os eventos e abre alertas por severidade.", "the rules engine correlates the events and opens alerts by severity.")}</li>
+              <li><b>{tr("Resolver", "Resolve")}</b> — {tr("o analista investiga e encerra o alerta; fica registrado quem e quando.", "the analyst investigates and closes the alert; who and when is recorded.")}</li>
+              <li><b>Logs</b> — {tr("cole o log de acesso do seu servidor e descubra ataques reais (SQLi, XSS, força bruta…).", "paste your server access log and find real attacks (SQLi, XSS, brute force…).")}</li>
+              <li><b>Scanner</b> — {tr("analisa os headers de segurança de qualquer URL pública.", "checks the security headers of any public URL.")}</li>
             </ol>
-            <button className="primary" onClick={() => closeGuide("simulator")}>Simular um ataque</button>
-            <button className="ghost" onClick={() => closeGuide()}>Fechar</button>
+            <button className="primary" onClick={() => closeGuide("simulator")}>{tr("Simular um ataque", "Simulate an attack")}</button>
+            <button className="ghost" onClick={() => closeGuide()}>{tr("Fechar", "Close")}</button>
           </div>
         )}
         {tab === "dashboard" && <Dashboard />}

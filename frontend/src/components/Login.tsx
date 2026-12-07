@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { DEMO, login, LoginResponse } from "../api";
 import { Icon } from "./Icon";
 import { tilt } from "../tilt";
+import LangSwitch from "./LangSwitch";
+import { td, tr } from "../i18n";
 
 // Escudo holográfico: o mesmo contorno em camadas de profundidade
 const SHIELD = "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z";
@@ -18,12 +20,13 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
     try {
       onLogin(await login(user, pass));
     } catch (err) {
-      setError((err as Error).message);
+      setError(td((err as Error).message));
     }
   }
 
   return (
     <div className="login-wrap">
+      <LangSwitch className="login-lang" />
       <form ref={card} className="card login" onSubmit={(e: FormEvent) => { e.preventDefault(); signIn(username, password); }}>
         <span className="glare" aria-hidden="true" />
         <div className="emblem" aria-hidden="true">
@@ -35,15 +38,15 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
           ))}
         </div>
         <h1><Icon name="shield" size={26} /> CyberShield</h1>
-        <p className="muted">Plataforma SIEM · dados simulados</p>
-        <input placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <p className="muted">{tr("Plataforma SIEM · dados simulados", "SIEM platform · simulated data")}</p>
+        <input placeholder={tr("Usuário", "Username")} value={username} onChange={(e) => setUsername(e.target.value)} />
         <input
           type="password"
-          placeholder="Palavra-passe"
+          placeholder={tr("Palavra-passe", "Password")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" className="primary">Entrar</button>
+        <button type="submit" className="primary">{tr("Entrar", "Sign in")}</button>
         {error && <p role="alert" className="error">{error}</p>}
         {DEMO && (
           <p className="muted">
@@ -51,7 +54,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
             <a href="#" onClick={(e) => { e.preventDefault(); signIn("admin", "demo1234"); }}>admin</a>
             {" · "}
             <a href="#" onClick={(e) => { e.preventDefault(); signIn("analyst", "demo1234"); }}>analyst</a>
-            {" · senha demo1234"}
+            {tr(" · senha demo1234", " · password demo1234")}
           </p>
         )}
       </form>
