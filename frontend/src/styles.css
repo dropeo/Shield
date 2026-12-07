@@ -162,3 +162,13 @@ td code, li code { word-break: break-all; }
   .content { margin: 20px auto; padding: 0 14px; }
   .card { padding: 18px 16px; }
 }
+
+/* PT | EN */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; color: var(--muted); }
+.lang-switch button { background: none; border: 0; padding: 4px 3px; color: inherit; font: inherit; opacity: .6; transition: opacity .15s, color .15s; }
+.lang-switch button[aria-pressed="true"] { opacity: 1; color: var(--primary); }
+.lang-switch button:active:not(:disabled) { transform: none; }
+.lang-sep { opacity: .35; padding: 0 2px; }
+.login-wrap { position: relative; }
+.login-lang { position: absolute; top: 18px; right: 22px; }
+@media (hover: hover) and (pointer: fine) { .lang-switch button:hover { opacity: 1; background: none; } }

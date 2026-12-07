@@ -1,26 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { locale, td, tr } from "../i18n";
 import { Alert, SecurityEvent, Severity, Summary, getAlerts, getEvents, getSummary, resolveAlert } from "../api";
 
-const SEVERITY_LABEL: Record<Severity, string> = {
-  LOW: "Baixa",
-  MEDIUM: "Média",
-  HIGH: "Alta",
-  CRITICAL: "Crítica",
+const SEVERITY_LABEL: Record<Severity, [string, string]> = {
+  LOW: ["Baixa", "Low"],
+  MEDIUM: ["Média", "Medium"],
+  HIGH: ["Alta", "High"],
+  CRITICAL: ["Crítica", "Critical"],
 };
 
-const TYPE_LABEL: Record<string, string> = {
-  FAILED_LOGIN: "Login falhado",
-  TRAFFIC: "Tráfego",
-  SUSPICIOUS_ACCESS: "Acesso suspeito",
-  ADMIN_ACTIVITY: "Atividade administrativa",
+const TYPE_LABEL: Record<string, [string, string]> = {
+  FAILED_LOGIN: ["Login falhado", "Failed login"],
+  TRAFFIC: ["Tráfego", "Traffic"],
+  SUSPICIOUS_ACCESS: ["Acesso suspeito", "Suspicious access"],
+  ADMIN_ACTIVITY: ["Atividade administrativa", "Admin activity"],
 };
 
 function SeverityBadge({ severity }: { severity: Severity }) {
-  return <span className={`badge sev-${severity.toLowerCase()}`}>{SEVERITY_LABEL[severity]}</span>;
+  return <span className={`badge sev-${severity.toLowerCase()}`}>{tr(...SEVERITY_LABEL[severity])}</span>;
 }
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR");
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(locale());
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -36,7 +37,7 @@ export default function Dashboard() {
       setEvents(e);
       setError(null);
     } catch (err) {
-      setError((err as Error).message);
+      setError(td((err as Error).message));
     }
   }, []);
 
@@ -51,13 +52,13 @@ export default function Dashboard() {
       await resolveAlert(id);
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      setError(td((err as Error).message));
     }
   }
 
   const chartData =
     summary?.hourly.map((h) => ({
-      hora: new Date(h.hour).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      hora: new Date(h.hour).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }),
       eventos: h.count,
     })) ?? [];
 
@@ -67,25 +68,25 @@ export default function Dashboard() {
 
       <section className="kpis">
         <div className="card kpi">
-          <span className="muted">Eventos analisados</span>
+          <span className="muted">{tr("Eventos analisados", "Events analysed")}</span>
           <strong>{summary?.totalEvents ?? "–"}</strong>
         </div>
         <div className="card kpi critical">
-          <span className="muted">Alertas críticos abertos</span>
+          <span className="muted">{tr("Alertas críticos abertos", "Open critical alerts")}</span>
           <strong>{summary?.openCriticalAlerts ?? "–"}</strong>
         </div>
         <div className="card kpi medium">
-          <span className="muted">Alertas médios abertos</span>
+          <span className="muted">{tr("Alertas médios abertos", "Open medium alerts")}</span>
           <strong>{summary?.openMediumAlerts ?? "–"}</strong>
         </div>
         <div className="card kpi ok">
-          <span className="muted">Incidentes resolvidos</span>
+          <span className="muted">{tr("Incidentes resolvidos", "Resolved incidents")}</span>
           <strong>{summary?.resolvedIncidents ?? "–"}</strong>
         </div>
       </section>
 
       <section className="card">
-        <h2>Atividade por hora (últimas 24h)</h2>
+        <h2>{tr("Atividade por hora (últimas 24h)", "Activity per hour (last 24h)")}</h2>
         <div className="chart-box">
           <ResponsiveContainer>
             <BarChart data={chartData}>
@@ -93,22 +94,22 @@ export default function Dashboard() {
               <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} />
               <YAxis allowDecimals={false} stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 6 }} />
-              <Bar dataKey="eventos" fill="#c4a36a" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="eventos" name={tr("eventos", "events")} fill="#c4a36a" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </section>
 
       <section className="card">
-        <h2>Alertas e incidentes</h2>
+        <h2>{tr("Alertas e incidentes", "Alerts and incidents")}</h2>
         {alerts.length === 0 ? (
-          <p className="muted">Sem alertas. Vai ao Simulador e gera um cenário.</p>
+          <p className="muted">{tr("Sem alertas. Vai ao Simulador e gera um cenário.", "No alerts. Go to the Simulator and run a scenario.")}</p>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Hora</th><th>Gravidade</th><th>Alerta</th><th>IP</th><th>Detalhe</th><th>Estado</th><th></th>
+                  <th>{tr("Hora", "Time")}</th><th>{tr("Gravidade", "Severity")}</th><th>{tr("Alerta", "Alert")}</th><th>IP</th><th>{tr("Detalhe", "Detail")}</th><th>{tr("Estado", "Status")}</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -116,13 +117,13 @@ export default function Dashboard() {
                   <tr key={a.id}>
                     <td>{fmtTime(a.createdAt)}</td>
                     <td><SeverityBadge severity={a.severity} /></td>
-                    <td>{a.title}</td>
+                    <td>{td(a.title)}</td>
                     <td>{a.sourceIp ?? "–"}</td>
-                    <td className="muted">{a.description}</td>
-                    <td>{a.status === "OPEN" ? "Aberto" : `Resolvido (${a.resolvedBy})`}</td>
+                    <td className="muted">{td(a.description)}</td>
+                    <td>{a.status === "OPEN" ? tr("Aberto", "Open") : tr(`Resolvido (${a.resolvedBy})`, `Resolved (${a.resolvedBy})`)}</td>
                     <td>
                       {a.status === "OPEN" && (
-                        <button className="primary small" onClick={() => handleResolve(a.id)}>Encerrar</button>
+                        <button className="primary small" onClick={() => handleResolve(a.id)}>{tr("Encerrar", "Close")}</button>
                       )}
                     </td>
                   </tr>
@@ -134,25 +135,25 @@ export default function Dashboard() {
       </section>
 
       <section className="card">
-        <h2>Últimos eventos</h2>
+        <h2>{tr("Últimos eventos", "Latest events")}</h2>
         {events.length === 0 ? (
-          <p className="muted">Ainda não há eventos.</p>
+          <p className="muted">{tr("Ainda não há eventos.", "No events yet.")}</p>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Hora</th><th>Tipo</th><th>Gravidade</th><th>IP de origem</th><th>Mensagem</th></tr>
+                <tr><th>{tr("Hora", "Time")}</th><th>{tr("Tipo", "Type")}</th><th>{tr("Gravidade", "Severity")}</th><th>{tr("IP de origem", "Source IP")}</th><th>{tr("Mensagem", "Message")}</th></tr>
               </thead>
               <tbody>
                 {events.slice(0, 25).map((e) => (
                   <tr key={e.id}>
                     <td>{fmtTime(e.occurredAt)}</td>
-                    <td>{TYPE_LABEL[e.type] ?? e.type}</td>
+                    <td>{TYPE_LABEL[e.type] ? tr(...TYPE_LABEL[e.type]) : e.type}</td>
                     <td><SeverityBadge severity={e.severity} /></td>
                     <td>{e.sourceIp}</td>
                     <td className="muted">
-                      {e.message}
-                      {e.requestsPerMinute != null && ` (${e.requestsPerMinute} pedidos/min)`}
+                      {td(e.message)}
+                      {e.requestsPerMinute != null && ` (${e.requestsPerMinute} ${tr("pedidos/min", "requests/min")})`}
                     </td>
                   </tr>
                 ))}

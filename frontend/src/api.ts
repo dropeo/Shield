@@ -1,4 +1,5 @@
 import { demoFetch } from "./demo";
+import { getLang, td } from "./i18n";
 
 export type Role = "ADMIN" | "ANALYST";
 export type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
@@ -79,7 +80,7 @@ export async function login(username: string, password: string): Promise<LoginRe
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  if (!res.ok) throw new Error("Credenciais inválidas");
+  if (!res.ok) throw new Error(td("Credenciais inválidas"));
   return res.json();
 }
 
@@ -95,13 +96,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 401) {
     saveSession(null);
     window.location.reload();
-    throw new Error("Sessão expirada");
+    throw new Error(td("Sessão expirada"));
   }
   if (!res.ok) {
-    let message = `Erro ${res.status}`;
+    let message = `${getLang() === "pt" ? "Erro" : "Error"} ${res.status}`;
     try {
       const body = await res.json();
-      if (body && typeof body.error === "string") message = body.error;
+      if (body && typeof body.error === "string") message = td(body.error);
     } catch {
       /* resposta sem JSON */
     }
@@ -154,4 +155,4 @@ export interface ScanResult {
 }
 
 export const scanSite = (url: string, authorized: boolean) =>
-  request<ScanResult>("/api/scanner/scan", { method: "POST", body: JSON.stringify({ url, authorized }) });
+  request<ScanResult>("/api/scanner/scan", { method: "POST", body: JSON.stringify({ url, authorized, lang: getLang() }) });
