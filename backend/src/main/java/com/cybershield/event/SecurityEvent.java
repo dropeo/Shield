@@ -4,7 +4,12 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "security_events")
+// occurredAt: gráfico das últimas 24 h e listagem mais recente.
+// type + sourceIp + occurredAt: regras de deteção que contam eventos do mesmo IP numa janela de tempo.
+@Table(name = "security_events", indexes = {
+        @Index(name = "idx_events_occurred_at", columnList = "occurredAt"),
+        @Index(name = "idx_events_type_ip_time", columnList = "type, sourceIp, occurredAt")
+})
 public class SecurityEvent {
 
     @Id

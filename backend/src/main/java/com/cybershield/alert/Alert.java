@@ -6,7 +6,10 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "alerts")
+// Contadores do dashboard filtram por estado e severidade
+@Table(name = "alerts", indexes = {
+        @Index(name = "idx_alerts_status_severity", columnList = "status, severity")
+})
 public class Alert {
 
     @Id
