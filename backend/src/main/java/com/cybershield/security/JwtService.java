@@ -2,6 +2,7 @@ package com.cybershield.security;
 
 import com.cybershield.user.Role;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,11 +18,14 @@ public class JwtService {
 
     private final SecretKey key;
     private final long expirationMs;
+    // Imutável e thread-safe: criado no arranque em vez de em cada pedido com token
+    private final JwtParser parser;
 
     public JwtService(@Value("${app.jwt.secret}") String secret,
                       @Value("${app.jwt.expiration-ms}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
+        this.parser = Jwts.parser().verifyWith(key).build();
     }
 
     public String generateToken(String username, Role role) {
@@ -39,7 +43,7 @@ public class JwtService {
     public Optional<String> extractUsername(String token) {
         try {
             return Optional.ofNullable(
-                    Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject());
+                    parser.parseSignedClaims(token).getPayload().getSubject());
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }
