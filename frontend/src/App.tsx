@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { LoginResponse, loadSession, saveSession } from "./api";
 import Login from "./components/Login";
 import { Icon } from "./components/Icon";
-import Dashboard from "./components/Dashboard";
-import Simulator from "./components/Simulator";
-import Scanner from "./components/Scanner";
-import LogAnalyzer from "./components/LogAnalyzer";
 import LangSwitch from "./components/LangSwitch";
 import { tr, useLang } from "./i18n";
+
+// Cada aba vira um chunk separado: o login abre sem baixar os gráficos
+const Dashboard = lazy(() => import("./components/Dashboard"));
+const Simulator = lazy(() => import("./components/Simulator"));
+const Scanner = lazy(() => import("./components/Scanner"));
+const LogAnalyzer = lazy(() => import("./components/LogAnalyzer"));
 
 type Tab = "dashboard" | "logs" | "scanner" | "simulator";
 
@@ -75,10 +77,12 @@ export default function App() {
             <button className="ghost" onClick={() => closeGuide()}>{tr("Fechar", "Close")}</button>
           </div>
         )}
-        {tab === "dashboard" && <Dashboard />}
-        {tab === "logs" && <LogAnalyzer onSent={() => setTab("dashboard")} />}
-        {tab === "scanner" && <Scanner />}
-        {tab === "simulator" && <Simulator onDone={() => setTab("dashboard")} />}
+        <Suspense fallback={null}>
+          {tab === "dashboard" && <Dashboard />}
+          {tab === "logs" && <LogAnalyzer onSent={() => setTab("dashboard")} />}
+          {tab === "scanner" && <Scanner />}
+          {tab === "simulator" && <Simulator onDone={() => setTab("dashboard")} />}
+        </Suspense>
       </main>
     </div>
   );
