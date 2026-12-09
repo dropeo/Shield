@@ -1,6 +1,7 @@
 package com.cybershield.event;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.util.List;
@@ -15,5 +16,7 @@ public interface SecurityEventRepository extends JpaRepository<SecurityEvent, Lo
 
     long countByTypeAndOccurredAtAfter(EventType type, Instant after);
 
-    List<SecurityEvent> findByOccurredAtGreaterThanEqual(Instant from);
+    /** Só as datas: o gráfico por hora não precisa de carregar mensagens, IPs e restantes colunas. */
+    @Query("SELECT e.occurredAt FROM SecurityEvent e WHERE e.occurredAt >= :from")
+    List<Instant> findOccurredAtSince(Instant from);
 }

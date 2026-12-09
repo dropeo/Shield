@@ -2,7 +2,6 @@ package com.cybershield.dashboard;
 
 import com.cybershield.alert.AlertRepository;
 import com.cybershield.alert.AlertStatus;
-import com.cybershield.event.SecurityEvent;
 import com.cybershield.event.SecurityEventRepository;
 import com.cybershield.event.Severity;
 import org.springframework.stereotype.Service;
@@ -28,9 +27,10 @@ public class DashboardService {
     public SummaryDto summary() {
         Instant start = Instant.now().truncatedTo(ChronoUnit.HOURS).minus(23, ChronoUnit.HOURS);
 
+        // Conta eventos por hora nas últimas 24 h; horas sem eventos ficam a zero
         Map<Instant, Long> counts = new HashMap<>();
-        for (SecurityEvent e : events.findByOccurredAtGreaterThanEqual(start)) {
-            counts.merge(e.getOccurredAt().truncatedTo(ChronoUnit.HOURS), 1L, Long::sum);
+        for (Instant at : events.findOccurredAtSince(start)) {
+            counts.merge(at.truncatedTo(ChronoUnit.HOURS), 1L, Long::sum);
         }
         List<HourlyCount> hourly = new ArrayList<>();
         for (int i = 0; i < 24; i++) {
