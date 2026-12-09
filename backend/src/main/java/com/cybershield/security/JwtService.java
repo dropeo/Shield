@@ -5,6 +5,8 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,10 @@ import java.util.Optional;
 @Service
 public class JwtService {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
+    // Valor por omissão do application.yml: serve para desenvolvimento, nunca para produção
+    static final String DEV_SECRET = "dev-only-secret-change-me-please-32chars-min";
+
     private final SecretKey key;
     private final long expirationMs;
     // Imutável e thread-safe: criado no arranque em vez de em cada pedido com token
@@ -23,6 +29,9 @@ public class JwtService {
 
     public JwtService(@Value("${app.jwt.secret}") String secret,
                       @Value("${app.jwt.expiration-ms}") long expirationMs) {
+        if (DEV_SECRET.equals(secret)) {
+            log.warn("JWT_SECRET não definido: a usar o segredo de desenvolvimento. Defina JWT_SECRET em produção.");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
         this.parser = Jwts.parser().verifyWith(key).build();
