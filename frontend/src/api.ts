@@ -84,15 +84,27 @@ export async function login(username: string, password: string): Promise<LoginRe
   return res.json();
 }
 
+// O scanner espera até 8 s por cada URL; 20 s dá margem e evita pedidos pendurados para sempre
+const REQUEST_TIMEOUT_MS = 20_000;
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = loadSession();
-  const res = await http(path, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await http(path, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+      },
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error(getLang() === "pt" ? "O servidor demorou demasiado a responder" : "The server took too long to respond");
+    }
+    throw e;
+  }
   if (res.status === 401) {
     saveSession(null);
     window.location.reload();
