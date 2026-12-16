@@ -92,4 +92,4 @@ Docker containers:
 - Backend (Spring Boot)
 - Database (PostgreSQL)
 
-Single docker-compose up for complete stack.
+Single docker compose up for complete stack.
