@@ -6,7 +6,8 @@ import LangSwitch from "./components/LangSwitch";
 import { tr, useLang } from "./i18n";
 
 // Cada aba vira um chunk separado: o login abre sem baixar os gráficos
-const Dashboard = lazy(() => import("./components/Dashboard"));
+const loadDashboard = () => import("./components/Dashboard");
+const Dashboard = lazy(loadDashboard);
 const Simulator = lazy(() => import("./components/Simulator"));
 const Scanner = lazy(() => import("./components/Scanner"));
 const LogAnalyzer = lazy(() => import("./components/LogAnalyzer"));
@@ -19,6 +20,13 @@ export default function App() {
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
   const [tab, setTab] = useState<Tab>("dashboard");
   const [showGuide, setShowGuide] = useState(!localStorage.getItem("shield_guide_seen"));
+
+  // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
+  useEffect(() => {
+    if (session) return;
+    const id = setTimeout(() => { loadDashboard().catch(() => {}); }, 1500);
+    return () => clearTimeout(id);
+  }, [session]);
 
   function handleLogin(s: LoginResponse) {
     saveSession(s);
