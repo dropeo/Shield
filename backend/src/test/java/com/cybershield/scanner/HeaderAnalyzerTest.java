@@ -62,6 +62,15 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void quotedOrHugeHstsMaxAgeIsAccepted() {
+        for (String value : List.of("max-age=\"31536000\"", "max-age=99999999999999999999")) {
+            Analysis a = HeaderAnalyzer.analyze(URI.create("https://exemplo.test"),
+                    headers(Map.of("strict-transport-security", List.of(value))));
+            assertTrue(a.passed().contains("HSTS ativo"), value);
+        }
+    }
+
+    @Test
     void serverVersionAndPoweredByAreFlagged() {
         HttpHeaders h = headers(Map.of("server", List.of("Apache/2.4.41"), "x-powered-by", List.of("PHP/7.4")));
         Analysis a = HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h);

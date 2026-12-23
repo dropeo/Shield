@@ -16,7 +16,7 @@ public final class HeaderAnalyzer {
 
     public record Analysis(List<Finding> findings, List<String> passed) {}
 
-    private static final Pattern MAX_AGE = Pattern.compile("max-age\\s*=\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MAX_AGE = Pattern.compile("max-age\\s*=\\s*\"?(\\d+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern HAS_DIGIT = Pattern.compile("\\d");
     private static final long HSTS_MIN_SECONDS = 15_552_000L; // 180 dias
 
@@ -119,13 +119,22 @@ public final class HeaderAnalyzer {
             return;
         }
         Matcher m = MAX_AGE.matcher(v.get());
-        long maxAge = m.find() ? Long.parseLong(m.group(1)) : 0;
+        long maxAge = m.find() ? seconds(m.group(1)) : 0;
         if (maxAge < HSTS_MIN_SECONDS) {
             f.add(new Finding("Transporte", LOW, "HSTS com validade curta",
                     "max-age é de " + maxAge + " segundos; o recomendado é pelo menos 6 meses.",
                     "Aumentar max-age para 31536000 (1 ano)."));
         } else {
             ok.add("HSTS ativo");
+        }
+    }
+
+    /** O valor vem do site analisado: um número maior do que um long não pode rebentar a análise. */
+    private static long seconds(String digits) {
+        try {
+            return Long.parseLong(digits);
+        } catch (NumberFormatException e) {
+            return Long.MAX_VALUE;
         }
     }
 
