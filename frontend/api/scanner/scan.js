@@ -11,16 +11,14 @@ const MAX_REDIRECTS = 5;
 const HSTS_MIN = 15_552_000; // 180 days
 const hits = new Map();
 
-const privateIp = (ip) => {
-  if (net.isIPv6(ip)) {
-    const v = ip.toLowerCase();
-    if (v.startsWith("::ffff:")) return privateIp(v.slice(7));
-    return v === "::1" || v === "::" || /^f[cd]/.test(v) || /^fe[89ab]/.test(v);
-  }
-  const [a, b] = ip.split(".").map(Number);
-  return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b < 128) || (a === 169 && b === 254)
-    || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19));
-};
+// Internal and reserved ranges. BlockList compares addresses, not text, so an IPv4 address written
+// as IPv6 is caught however it is spelled (::ffff:127.0.0.1 and ::ffff:7f00:1 are the same address).
+const blocked = new net.BlockList();
+for (const [ip, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
+  ["172.16.0.0", 12], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3]]) blocked.addSubnet(ip, bits, "ipv4");
+for (const [ip, bits] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]]) blocked.addSubnet(ip, bits, "ipv6");
+
+const privateIp = (ip) => blocked.check(ip, net.isIPv6(ip) ? "ipv6" : "ipv4");
 
 // Resolves and validates at connect time, so a DNS answer that changes between the check in
 // guard() and the actual request (DNS rebinding) still cannot reach an internal address.
