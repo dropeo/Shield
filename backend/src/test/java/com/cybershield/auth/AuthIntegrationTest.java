@@ -74,6 +74,22 @@ class AuthIntegrationTest {
     }
 
     @Test
+    void passwordLongerThanBcryptAcceptsIsRefused() throws Exception {
+        String token = login("admin", "admin123");
+        mvc.perform(post("/api/users").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"comprida\",\"password\":\"" + "a".repeat(73) + "\",\"role\":\"ANALYST\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").exists());
+    }
+
+    @Test
+    void oversizedUsernameIsRefusedBeforeTheLogin() throws Exception {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"" + "a".repeat(51) + "\",\"password\":\"x\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void apiSendsSecurityHeaders() throws Exception {
         mvc.perform(get("/api/auth/me"))
                 .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
