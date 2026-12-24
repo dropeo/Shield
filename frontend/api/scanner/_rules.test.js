@@ -30,3 +30,11 @@ test("a bare site misses the main headers and cookies lose points", () => {
 test("IPv4 addresses hidden inside IPv6 transition ranges are refused", () => {
   for (const ip of ["64:ff9b::a9fe:a9fe", "2002:7f00:1::", "2001:0:1::1", "::7f00:1", "192.0.0.8"]) assert.equal(privateIp(ip), true, ip);
 });
+
+test("a frame policy that lets everyone in is not clickjacking protection", () => {
+  const open = (h) => titles(check(h)).includes("No clickjacking protection");
+  assert.equal(open({ "x-frame-options": "ALLOWALL" }), true);
+  assert.equal(open({ "content-security-policy": "frame-ancestors *", "x-frame-options": "DENY" }), true);
+  assert.equal(open({ "x-frame-options": "sameorigin" }), false);
+  assert.equal(open({ "content-security-policy": "frame-ancestors 'self' https://a.example" }), false);
+});

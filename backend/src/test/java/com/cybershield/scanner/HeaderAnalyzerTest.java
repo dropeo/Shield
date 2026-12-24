@@ -56,6 +56,17 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void framePolicyOpenToEveryoneIsNotProtection() {
+        for (Map<String, List<String>> open : List.of(
+                Map.of("x-frame-options", List.of("ALLOWALL")),
+                Map.of("content-security-policy", List.of("frame-ancestors *"), "x-frame-options", List.of("DENY")))) {
+            assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), headers(open)), "clickjacking", FindingSeverity.MEDIUM));
+        }
+        assertFalse(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"),
+                headers(Map.of("x-frame-options", List.of("sameorigin")))), "clickjacking", FindingSeverity.MEDIUM));
+    }
+
+    @Test
     void shortHstsIsFlagged() {
         HttpHeaders h = headers(Map.of("strict-transport-security", List.of("max-age=300")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "HSTS com validade curta", FindingSeverity.LOW));

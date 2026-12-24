@@ -3,8 +3,10 @@ package com.cybershield.scanner;
 import java.net.URI;
 import java.net.http.HttpHeaders;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -157,10 +159,12 @@ public final class HeaderAnalyzer {
     }
 
     private static void clickjacking(HttpHeaders h, List<Finding> f, List<String> ok) {
-        boolean xfo = first(h, "x-frame-options").isPresent();
-        boolean ancestors = first(h, "content-security-policy")
-                .map(v -> v.toLowerCase(Locale.ROOT).contains("frame-ancestors")).orElse(false);
-        if (xfo || ancestors) {
+        // Um cabeçalho que deixa entrar toda a gente não protege. frame-ancestors, se existir, manda no X-Frame-Options.
+        List<String> ancestors = directives(first(h, "content-security-policy").orElse("")).get("frame-ancestors");
+        boolean blocked = ancestors != null
+                ? ancestors.stream().noneMatch(v -> v.equals("*") || v.equals("http:") || v.equals("https:"))
+                : first(h, "x-frame-options").map(v -> v.equalsIgnoreCase("deny") || v.equalsIgnoreCase("sameorigin")).orElse(false);
+        if (blocked) {
             ok.add("Proteção contra clickjacking");
         } else {
             f.add(new Finding("Cabeçalhos", MEDIUM, "Sem proteção contra clickjacking",
@@ -231,6 +235,18 @@ public final class HeaderAnalyzer {
         if (noSecure.isEmpty() && noHttpOnly.isEmpty() && noSameSite.isEmpty()) {
             ok.add("Cookies com flags de segurança");
         }
+    }
+
+    /** CSP como diretiva -> valores; se uma diretiva se repetir, os browsers usam a primeira. */
+    private static Map<String, List<String>> directives(String csp) {
+        Map<String, List<String>> out = new HashMap<>();
+        for (String part : csp.toLowerCase(Locale.ROOT).split(";")) {
+            String[] words = part.trim().split("\\s+");
+            if (!words[0].isEmpty()) {
+                out.putIfAbsent(words[0], List.of(words).subList(1, words.length));
+            }
+        }
+        return out;
     }
 
     private static Optional<String> first(HttpHeaders h, String name) {
