@@ -74,13 +74,27 @@ export function saveSession(session: LoginResponse | null): void {
   }
 }
 
+async function errorMessage(res: Response): Promise<string> {
+  try {
+    const body = await res.json();
+    if (body && typeof body.error === "string") return td(body.error);
+  } catch {
+    /* resposta sem JSON */
+  }
+  return `${getLang() === "pt" ? "Erro" : "Error"} ${res.status}`;
+}
+
 export async function login(username: string, password: string): Promise<LoginResponse> {
   const res = await http("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  if (!res.ok) throw new Error(td("Credenciais inválidas"));
+  if (!res.ok) {
+    // Uma conta bloqueada (429) ou o servidor em baixo não são credenciais erradas
+    if (res.status === 401) throw new Error(td("Credenciais inválidas"));
+    throw new Error(await errorMessage(res));
+  }
   return res.json();
 }
 
@@ -111,14 +125,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error(td("Sessão expirada"));
   }
   if (!res.ok) {
-    let message = `${getLang() === "pt" ? "Erro" : "Error"} ${res.status}`;
-    try {
-      const body = await res.json();
-      if (body && typeof body.error === "string") message = td(body.error);
-    } catch {
-      /* resposta sem JSON */
-    }
-    throw new Error(message);
+    throw new Error(await errorMessage(res));
   }
   return res.json() as Promise<T>;
 }

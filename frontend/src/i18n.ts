@@ -38,6 +38,7 @@ const DATA: Record<string, string> = {
   "Acesso suspeito": "Suspicious access",
   "Credenciais inválidas": "Invalid credentials",
   "Sessão expirada": "Session expired",
+  "Demasiadas tentativas. Tente mais tarde.": "Too many attempts. Try again later.",
   "Alerta não encontrado": "Alert not found",
   "Não encontrado": "Not found",
   "Cenário desconhecido": "Unknown scenario",
