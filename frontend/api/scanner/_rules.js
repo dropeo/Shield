@@ -25,6 +25,12 @@ function directives(csp) {
   return out;
 }
 
+// Only the script rules matter for XSS, and browsers ignore 'unsafe-inline' next to a nonce or a hash.
+function weakScripts(csp) {
+  const d = directives(csp), v = d.get("script-src") ?? d.get("default-src") ?? [];
+  return v.includes("'unsafe-eval'") || (v.includes("'unsafe-inline'") && !v.some((x) => /^'(nonce-|sha(256|384|512)-)/.test(x)));
+}
+
 // A header that lets everyone in is no protection. frame-ancestors, when present, overrides X-Frame-Options.
 function framingBlocked(csp, xfo) {
   const ancestors = directives(csp).get("frame-ancestors");
@@ -46,7 +52,7 @@ export function analyze(https, h, cookies, tlsI, L) {
   }
   const csp = get("content-security-policy");
   if (!csp) F(L("Cabeçalhos", "Headers"), "MEDIUM", L("Content-Security-Policy em falta", "Missing Content-Security-Policy"), L("A CSP é a principal defesa em profundidade contra XSS: define de onde a página pode carregar scripts e recursos.", "CSP is the main defence in depth against XSS: it sets where the page may load scripts and resources from."), L("Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário.", "Set a strict CSP, for example default-src 'self', and open up only what is needed."));
-  else if (/unsafe-(inline|eval)/i.test(csp)) F(L("Cabeçalhos", "Headers"), "LOW", L("CSP permite 'unsafe-inline' ou 'unsafe-eval'", "CSP allows 'unsafe-inline' or 'unsafe-eval'"), L("Isto enfraquece muito a proteção contra XSS.", "This greatly weakens XSS protection."), L("Remover estas diretivas e usar nonces ou hashes para scripts inline.", "Remove these directives and use nonces or hashes for inline scripts."));
+  else if (weakScripts(csp)) F(L("Cabeçalhos", "Headers"), "LOW", L("CSP permite 'unsafe-inline' ou 'unsafe-eval'", "CSP allows 'unsafe-inline' or 'unsafe-eval'"), L("Isto enfraquece muito a proteção contra XSS.", "This greatly weakens XSS protection."), L("Remover estas diretivas e usar nonces ou hashes para scripts inline.", "Remove these directives and use nonces or hashes for inline scripts."));
   else ok.push(L("Content-Security-Policy definida", "Content-Security-Policy set"));
   if (framingBlocked(csp, get("x-frame-options"))) ok.push(L("Proteção contra clickjacking", "Clickjacking protection"));
   else F(L("Cabeçalhos", "Headers"), "MEDIUM", L("Sem proteção contra clickjacking", "No clickjacking protection"), L("Outro site pode embeber esta página num iframe e enganar o utilizador para clicar em coisas escondidas.", "Another site can embed this page in an iframe and trick the user into clicking hidden things."), L("Adicionar X-Frame-Options: DENY ou a diretiva CSP frame-ancestors 'none'.", "Add X-Frame-Options: DENY or the CSP directive frame-ancestors 'none'."));

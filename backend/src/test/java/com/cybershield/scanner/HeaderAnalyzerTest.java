@@ -67,6 +67,14 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void unsafeInlineOutsideScriptsIsNotFlagged() {
+        for (String csp : List.of("default-src 'self'; style-src 'self' 'unsafe-inline'", "script-src 'nonce-abc' 'unsafe-inline'")) {
+            HttpHeaders h = headers(Map.of("content-security-policy", List.of(csp)));
+            assertFalse(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "unsafe-inline", FindingSeverity.LOW), csp);
+        }
+    }
+
+    @Test
     void shortHstsIsFlagged() {
         HttpHeaders h = headers(Map.of("strict-transport-security", List.of("max-age=300")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "HSTS com validade curta", FindingSeverity.LOW));

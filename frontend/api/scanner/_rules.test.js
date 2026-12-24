@@ -38,3 +38,11 @@ test("a frame policy that lets everyone in is not clickjacking protection", () =
   assert.equal(open({ "x-frame-options": "sameorigin" }), false);
   assert.equal(open({ "content-security-policy": "frame-ancestors 'self' https://a.example" }), false);
 });
+
+test("only unsafe script rules are reported in a CSP", () => {
+  const weak = (csp) => titles(check({ "content-security-policy": csp })).includes("CSP allows 'unsafe-inline' or 'unsafe-eval'");
+  assert.equal(weak("script-src 'self' 'unsafe-inline'"), true);
+  assert.equal(weak("default-src 'self' 'unsafe-eval'"), true);
+  assert.equal(weak("default-src 'self'; style-src 'self' 'unsafe-inline'"), false);
+  assert.equal(weak("script-src 'nonce-abc' 'unsafe-inline'"), false);
+});

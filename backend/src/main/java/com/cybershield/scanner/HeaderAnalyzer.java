@@ -148,8 +148,11 @@ public final class HeaderAnalyzer {
                     "Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário."));
             return;
         }
-        String lower = v.get().toLowerCase(Locale.ROOT);
-        if (lower.contains("unsafe-inline") || lower.contains("unsafe-eval")) {
+        // Só as regras de scripts contam para XSS, e os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash
+        Map<String, List<String>> d = directives(v.get());
+        List<String> scripts = d.getOrDefault("script-src", d.getOrDefault("default-src", List.of()));
+        boolean nonceOrHash = scripts.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
+        if (scripts.contains("'unsafe-eval'") || (scripts.contains("'unsafe-inline'") && !nonceOrHash)) {
             f.add(new Finding("Cabeçalhos", LOW, "CSP permite 'unsafe-inline' ou 'unsafe-eval'",
                     "Isto enfraquece muito a proteção contra XSS.",
                     "Remover estas diretivas e usar nonces ou hashes para scripts inline."));
