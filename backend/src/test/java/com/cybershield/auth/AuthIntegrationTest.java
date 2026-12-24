@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -61,6 +62,15 @@ class AuthIntegrationTest {
         String token = login("analyst", "analyst123");
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void errorsExplainTheReason() throws Exception {
+        String token = login("admin", "admin123");
+        mvc.perform(post("/api/users").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"analyst\",\"password\":\"longa-e-valida\",\"role\":\"ANALYST\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Username já existe"));
     }
 
     @Test
