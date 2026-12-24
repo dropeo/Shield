@@ -86,8 +86,25 @@ public final class UrlGuard {
             return b0 == 0                       // 0.0.0.0/8
                     || b0 >= 240                     // 240.0.0.0/4 (reservado) e broadcast
                     || (b0 == 100 && (b1 & 0xC0) == 0x40) // 100.64.0.0/10 (CGNAT)
+                    || (b0 == 192 && b1 == 0 && b[2] == 0)     // 192.0.0.0/24 (atribuições IETF)
                     || (b0 == 198 && (b1 & 0xFE) == 18);  // 198.18.0.0/15 (benchmarking)
         }
-        return (b[0] & 0xFE) == 0xFC;            // fc00::/7 (IPv6 privado)
+        return (b[0] & 0xFE) == 0xFC             // fc00::/7 (IPv6 privado)
+                || carriesIpv4(b);
+    }
+
+    /** Gamas IPv6 com um IPv4 lá dentro: um gateway pode traduzi-las para um endereço interno. */
+    private static boolean carriesIpv4(byte[] b) {
+        int g0 = (b[0] & 0xFF) << 8 | (b[1] & 0xFF);
+        int g1 = (b[2] & 0xFF) << 8 | (b[3] & 0xFF);
+        if (g0 == 0x2002                             // 2002::/16 (6to4)
+                || (g0 == 0x2001 && g1 == 0)         // 2001::/32 (Teredo)
+                || (g0 == 0x0064 && g1 == 0xFF9B)) { // 64:ff9b::/96 e 64:ff9b:1::/48 (NAT64)
+            return true;
+        }
+        for (int i = 0; i < 12; i++) {
+            if (b[i] != 0) return false;
+        }
+        return true;                                 // ::/96 (compatível com IPv4, obsoleto)
     }
 }

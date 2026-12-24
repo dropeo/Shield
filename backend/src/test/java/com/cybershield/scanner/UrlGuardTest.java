@@ -31,6 +31,17 @@ class UrlGuardTest {
     }
 
     @Test
+    void ipv4InsideIpv6TransitionAddressesIsBlocked() throws Exception {
+        assertTrue(blocked("64:ff9b::a9fe:a9fe"));
+        assertTrue(blocked("2002:7f00:1::"));
+        assertTrue(blocked("2001:0:1::1"));
+        assertTrue(blocked("::7f00:1"));
+        assertTrue(blocked("192.0.0.8"));
+        assertFalse(blocked("2606:4700:4700::1111"));
+        assertFalse(blocked("2001:4860:4860::8888"));
+    }
+
+    @Test
     void publicAddressesAreAllowed() throws Exception {
         assertFalse(blocked("8.8.8.8"));
         assertFalse(blocked("1.1.1.1"));
