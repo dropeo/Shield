@@ -49,7 +49,14 @@ public final class HeaderAnalyzer {
                     "Adicionar o cabeçalho X-Content-Type-Options: nosniff."));
         }
 
-        if (first(h, "referrer-policy").isPresent()) {
+        // Numa lista, os browsers usam a última política
+        String referrer = first(h, "referrer-policy")
+                .map(v -> v.substring(v.lastIndexOf(',') + 1).trim().toLowerCase(Locale.ROOT)).orElse("");
+        if (referrer.equals("unsafe-url") || referrer.equals("no-referrer-when-downgrade")) {
+            f.add(new Finding("Privacidade", LOW, "Referrer-Policy permissiva",
+                    "'" + referrer + "' envia o URL completo (com parâmetros) a sites externos.",
+                    "Usar strict-origin-when-cross-origin (ou mais restritivo)."));
+        } else if (!referrer.isEmpty()) {
             ok.add("Referrer-Policy definido");
         } else {
             f.add(new Finding("Privacidade", LOW, "Referrer-Policy em falta",

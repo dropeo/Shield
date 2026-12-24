@@ -46,3 +46,8 @@ test("only unsafe script rules are reported in a CSP", () => {
   assert.equal(weak("default-src 'self'; style-src 'self' 'unsafe-inline'"), false);
   assert.equal(weak("script-src 'nonce-abc' 'unsafe-inline'"), false);
 });
+
+test("a referrer policy that leaks full URLs is reported", () => {
+  assert.ok(titles(check({ "referrer-policy": "unsafe-url" })).includes("Permissive Referrer-Policy"));
+  assert.ok(!titles(check({ "referrer-policy": "unsafe-url, no-referrer" })).some((t) => t.includes("Referrer-Policy")));
+});

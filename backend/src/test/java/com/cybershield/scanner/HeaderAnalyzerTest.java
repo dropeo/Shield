@@ -75,6 +75,12 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void referrerPolicyThatLeaksUrlsIsFlagged() {
+        HttpHeaders h = headers(Map.of("referrer-policy", List.of("unsafe-url")));
+        assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "Referrer-Policy permissiva", FindingSeverity.LOW));
+    }
+
+    @Test
     void shortHstsIsFlagged() {
         HttpHeaders h = headers(Map.of("strict-transport-security", List.of("max-age=300")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "HSTS com validade curta", FindingSeverity.LOW));
