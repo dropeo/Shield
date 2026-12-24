@@ -1,3 +1,4 @@
+# Senhas de demonstração: as portas só abrem na própria máquina, não na rede.
 services:
   db:
     image: postgres:16
@@ -24,14 +25,14 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
   frontend:
     build: ./frontend
     depends_on:
       - backend
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
 
 volumes:
   pgdata:
