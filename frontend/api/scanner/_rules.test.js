@@ -26,3 +26,7 @@ test("a bare site misses the main headers and cookies lose points", () => {
   for (const t of ["Missing HSTS", "Missing Content-Security-Policy", "No clickjacking protection", "Cookies without the Secure flag"])
     assert.ok(found.includes(t), t);
 });
+
+test("IPv4 addresses hidden inside IPv6 transition ranges are refused", () => {
+  for (const ip of ["64:ff9b::a9fe:a9fe", "2002:7f00:1::", "2001:0:1::1", "::7f00:1", "192.0.0.8"]) assert.equal(privateIp(ip), true, ip);
+});
