@@ -6,7 +6,7 @@ import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
-import { analyze, grade, privateIp, score } from "./_rules.js";
+import { analyze, grade, privateIp, score, tlsTarget } from "./_rules.js";
 
 const MAX_REDIRECTS = 5;
 const hits = new Map();
@@ -46,9 +46,10 @@ async function guard(raw, L) {
   return u;
 }
 
-function tlsInfo(host) {
+function tlsInfo(hostname) {
+  const { host, servername } = tlsTarget(hostname);
   return new Promise((resolve) => {
-    const s = tls.connect({ host, port: 443, servername: host, timeout: 5000, lookup: safeLookup }, () => {
+    const s = tls.connect({ host, port: 443, servername, timeout: 5000, lookup: safeLookup }, () => {
       const c = s.getPeerCertificate();
       const exp = c.valid_to ? new Date(c.valid_to) : null;
       resolve({ protocol: s.getProtocol(), issuer: c.issuer?.O || c.issuer?.CN || null, expiresAt: exp?.toISOString() ?? null,

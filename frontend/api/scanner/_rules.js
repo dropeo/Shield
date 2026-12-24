@@ -15,6 +15,12 @@ for (const [ip, bits] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 1
 
 export const privateIp = (ip) => blocked.check(ip, net.isIPv6(ip) ? "ipv6" : "ipv4");
 
+// The URL keeps IPv6 addresses in brackets, which are not part of the address; and SNI only takes names, never IPs.
+export function tlsTarget(hostname) {
+  const host = hostname.replace(/^\[|\]$/g, "");
+  return { host, servername: net.isIP(host) ? "" : host };
+}
+
 // CSP as directive -> values; when a directive is repeated, browsers use the first one.
 function directives(csp) {
   const out = new Map();
