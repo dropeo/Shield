@@ -75,6 +75,18 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void cspThatLetsAnyScriptInIsNotXssProtection() {
+        for (String csp : List.of("frame-ancestors 'none'", "upgrade-insecure-requests", "script-src * 'unsafe-inline'", "default-src https: data:")) {
+            HttpHeaders h = headers(Map.of("content-security-policy", List.of(csp)));
+            assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "não limita os scripts", FindingSeverity.MEDIUM), csp);
+        }
+        for (String csp : List.of("default-src 'self'; img-src * data:", "script-src 'none'", "script-src 'nonce-abc' 'strict-dynamic' https:")) {
+            HttpHeaders h = headers(Map.of("content-security-policy", List.of(csp)));
+            assertFalse(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "não limita os scripts", FindingSeverity.MEDIUM), csp);
+        }
+    }
+
+    @Test
     void referrerPolicyThatLeaksUrlsIsFlagged() {
         HttpHeaders h = headers(Map.of("referrer-policy", List.of("unsafe-url")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "Referrer-Policy permissiva", FindingSeverity.LOW));

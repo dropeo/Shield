@@ -20,6 +20,7 @@ public final class HeaderAnalyzer {
 
     private static final Pattern MAX_AGE = Pattern.compile("max-age\\s*=\\s*\"?(\\d+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern HAS_DIGIT = Pattern.compile("\\d");
+    private static final List<String> ANY_ORIGIN = List.of("*", "http:", "https:", "data:");
     private static final long HSTS_MIN_SECONDS = 15_552_000L; // 180 dias
 
     private HeaderAnalyzer() {}
@@ -155,17 +156,35 @@ public final class HeaderAnalyzer {
                     "Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário."));
             return;
         }
-        // Só as regras de scripts contam para XSS, e os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash
-        Map<String, List<String>> d = directives(v.get());
-        List<String> scripts = d.getOrDefault("script-src", d.getOrDefault("default-src", List.of()));
-        boolean nonceOrHash = scripts.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
-        if (scripts.contains("'unsafe-eval'") || (scripts.contains("'unsafe-inline'") && !nonceOrHash)) {
+        ScriptRules scripts = scriptRules(directives(v.get()));
+        if (scripts == ScriptRules.OPEN) {
+            f.add(new Finding("Cabeçalhos", MEDIUM, "CSP não limita os scripts",
+                    "A política existe, mas deixa carregar scripts de qualquer origem: contra XSS vale o mesmo que não ter CSP.",
+                    "Definir script-src (ou default-src) só com as origens necessárias, sem *, http:, https: nem data:."));
+        } else if (scripts == ScriptRules.WEAK) {
             f.add(new Finding("Cabeçalhos", LOW, "CSP permite 'unsafe-inline' ou 'unsafe-eval'",
                     "Isto enfraquece muito a proteção contra XSS.",
                     "Remover estas diretivas e usar nonces ou hashes para scripts inline."));
         } else {
             ok.add("Content-Security-Policy definida");
         }
+    }
+
+    /** OPEN: qualquer script entra. WEAK: entram scripts inline ou eval. Só estas regras contam para XSS. */
+    private enum ScriptRules { STRICT, WEAK, OPEN }
+
+    private static ScriptRules scriptRules(Map<String, List<String>> d) {
+        List<String> v = d.getOrDefault("script-src", d.get("default-src"));
+        if (v == null) {
+            return ScriptRules.OPEN; // uma CSP só com frame-ancestors, por exemplo, nada diz sobre scripts
+        }
+        // Os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash, e os endereços ao lado de 'strict-dynamic'
+        boolean nonceOrHash = v.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
+        if (!v.contains("'strict-dynamic'") && v.stream().anyMatch(ANY_ORIGIN::contains)) {
+            return ScriptRules.OPEN;
+        }
+        return v.contains("'unsafe-eval'") || (v.contains("'unsafe-inline'") && !nonceOrHash)
+                ? ScriptRules.WEAK : ScriptRules.STRICT;
     }
 
     private static void clickjacking(HttpHeaders h, List<Finding> f, List<String> ok) {
