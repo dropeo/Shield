@@ -39,3 +39,18 @@ test("status and headers come back, repeated cookies apart", async (t) => {
   assert.equal(r.headers.get("location"), "/x");
   assert.deepEqual(r.headers.getSetCookie(), ["a=1", "b=2"]);
 });
+
+test("the page itself is never downloaded", async (t) => {
+  let closed;
+  const done = new Promise((r) => (closed = r));
+  const url = await site(t, (s) => {
+    s.write("HTTP/1.1 200 OK\r\nContent-Length: 1000000000\r\n\r\n");
+    const chunk = Buffer.alloc(64 * 1024);
+    let sent = 0;
+    const id = setInterval(() => { sent += chunk.length; s.write(chunk); }, 1);
+    s.on("close", () => { clearInterval(id); closed(sent); });
+  });
+  assert.equal((await request(url)).status, 200);
+  const sent = await Promise.race([done, new Promise((r) => setTimeout(r, 1000, Infinity).unref())]);
+  assert.ok(sent < 5_000_000, `the site could send ${sent} bytes`);
+});
