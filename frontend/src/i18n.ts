@@ -40,6 +40,18 @@ const DATA: Record<string, string> = {
   "Credenciais inválidas": "Invalid credentials",
   "Sessão expirada": "Session expired",
   "Demasiadas tentativas. Tente mais tarde.": "Too many attempts. Try again later.",
+  "Pedido inválido": "Invalid request",
+  "Pedido recusado": "Request refused",
+  "Tens de confirmar que o site é teu ou que tens autorização para o analisar": "Confirm the site is yours or that you are authorised to scan it",
+  "Aguarda alguns segundos entre análises": "Wait a few seconds between scans",
+  "Demasiados redirecionamentos": "Too many redirects",
+  "Redirecionamento inválido": "Invalid redirect",
+  "URL inválido": "Invalid URL",
+  "URL sem domínio válido": "URL without a valid domain",
+  "Só são permitidos URLs http e https": "Only http and https URLs are allowed",
+  "URLs com utilizador/palavra-passe não são permitidos": "URLs with a user name or password are not allowed",
+  "Porta não permitida (usa 80, 443, 8080 ou 8443)": "Port not allowed (use 80, 443, 8080 or 8443)",
+  "Endereço não permitido: aponta para uma rede interna ou reservada": "Address not allowed: it points to an internal or reserved network",
   "Alerta não encontrado": "Alert not found",
   "Não encontrado": "Not found",
   "Cenário desconhecido": "Unknown scenario",
@@ -50,10 +62,12 @@ const DATA: Record<string, string> = {
 };
 
 const PATTERNS: [RegExp, (...m: string[]) => string][] = [
-  [/^Login falhado para o usuário '(.+)'$/, (_, u) => `Failed login for user '${u}'`],
-  [/^Permissões do usuário '(.+)' alteradas para ADMIN$/, (_, u) => `User '${u}' permissions changed to ADMIN`],
+  [/^Login falhado para o (?:usuário|utilizador) '(.+)'$/, (_, u) => `Failed login for user '${u}'`],
+  [/^Permissões do (?:usuário|utilizador) '(.+)' alteradas para ADMIN$/, (_, u) => `User '${u}' permissions changed to ADMIN`],
   [/^(\d+) logins falhados em 15 segundos$/, (_, n) => `${n} failed logins in 15 seconds`],
   [/^(\d+) pedidos\/min contra uma mediana histórica de (\d+)$/, (_, a, b) => `${a} requests/min against a historical median of ${b}`],
+  [/^Não foi possível resolver o domínio: (.+)$/, (_, host) => `Could not resolve the domain: ${host}`],
+  [/^Não foi possível ligar ao site \((.+)\)$/, (_, why) => `Could not reach the site (${why})`],
   [/^(\d+) logins recusados seguidos$/, (_, n) => `${n} refused logins in a row`],
   [/^(.+?) detectado em log \((\d+)×\): ([\s\S]*)$/, (_, k, n, s) => `${td(k)} detected in log (${n}×): ${td(s)}`],
 ];
