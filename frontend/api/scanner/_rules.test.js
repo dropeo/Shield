@@ -77,3 +77,10 @@ test("a CSP that lets any script in does not count as XSS protection", () => {
   assert.equal(open("script-src 'none'"), false);
   assert.equal(open("script-src 'nonce-abc' 'strict-dynamic' https:"), false);
 });
+
+test("several CSP headers are read as separate policies", () => {
+  const r = check([["content-security-policy", "default-src 'self'"], ["content-security-policy", "frame-ancestors 'none'"]]);
+  assert.ok(!titles(r).includes("No clickjacking protection"));
+  assert.ok(!titles(r).some((t) => t.includes("CSP") || t.includes("Content-Security-Policy")));
+  assert.ok(titles(check([["content-security-policy", "script-src *"], ["content-security-policy", "img-src 'self'"]])).includes("CSP does not limit scripts"));
+});
