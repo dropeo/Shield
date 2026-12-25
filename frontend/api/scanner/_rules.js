@@ -21,6 +21,12 @@ export function tlsTarget(hostname) {
   return { host, servername: net.isIP(host) ? "" : host };
 }
 
+// "example.com" means "https://example.com", as the page's own placeholder and the Java backend say.
+export function withScheme(raw) {
+  const s = String(raw ?? "").trim();
+  return !s || s.includes("://") ? s : `https://${s}`;
+}
+
 // CSP as directive -> values; when a directive is repeated, browsers use the first one.
 function directives(csp) {
   const out = new Map();

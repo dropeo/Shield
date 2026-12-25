@@ -5,7 +5,7 @@ import dns from "node:dns/promises";
 import net from "node:net";
 import tls from "node:tls";
 import { request, safeLookup } from "./_request.js";
-import { analyze, grade, privateIp, score, tlsTarget } from "./_rules.js";
+import { analyze, grade, privateIp, score, tlsTarget, withScheme } from "./_rules.js";
 
 const MAX_REDIRECTS = 5;
 const SCAN_MS = 14_000; // every redirect together; with the 5 s of the TLS check it stays under the 20 s the page waits
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   const { url, authorized } = req.body || {};
   if (authorized !== true) return fail(400, L("Confirme que tem autorização para analisar este site", "Confirm you are authorised to scan this site"));
   try {
-    let target = await guard(String(url || "").trim(), L);
+    let target = await guard(withScheme(url), L);
     const chain = [];
     const deadline = AbortSignal.timeout(SCAN_MS);
     let r;
