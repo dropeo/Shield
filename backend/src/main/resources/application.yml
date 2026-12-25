@@ -8,6 +8,11 @@ spring:
       ddl-auto: update   # MVP; em produção usar Flyway/Liquibase
     open-in-view: false
 
+server:
+  # O bloqueio do login conta falhas por IP. Atrás do nginx todos os pedidos traziam o IP dele, e 5 senhas
+  # erradas de qualquer pessoa bloqueavam a conta para toda a gente. Só aceita o cabeçalho vindo da rede interna.
+  forward-headers-strategy: native
+
 app:
   jwt:
     # mínimo 32 caracteres. Mudar em qualquer ambiente real!
