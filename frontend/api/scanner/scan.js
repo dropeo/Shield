@@ -2,37 +2,14 @@
 // ScannerService + HeaderAnalyzer + UrlGuard (same checks, scoring and grades).
 // Passive only: one GET per hop, no payloads. Private, loopback and link-local targets are refused.
 import dns from "node:dns/promises";
-import http from "node:http";
-import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
+import { request, safeLookup } from "./_request.js";
 import { analyze, grade, privateIp, score, tlsTarget } from "./_rules.js";
 
 const MAX_REDIRECTS = 5;
+const SCAN_MS = 14_000; // every redirect together; with the 5 s of the TLS check it stays under the 20 s the page waits
 const hits = new Map();
-
-// Resolves and validates at connect time, so a DNS answer that changes between the check in
-// guard() and the actual request (DNS rebinding) still cannot reach an internal address.
-function safeLookup(host, opts, cb) {
-  dns.lookup(host, { ...opts, all: true }).then((addrs) => {
-    if (!addrs.length || addrs.some((a) => privateIp(a.address))) return cb(Object.assign(new Error("private address"), { code: "EPRIVATE" }));
-    opts.all ? cb(null, addrs) : cb(null, addrs[0].address, addrs[0].family);
-  }, cb);
-}
-
-function request(url) {
-  return new Promise((resolve, reject) => {
-    const client = url.protocol === "https:" ? https : http;
-    const req = client.get(url, { lookup: safeLookup, timeout: 8000, headers: { "User-Agent": "CyberShield-Scanner/1.0 (passive header check)" } }, (res) => {
-      res.resume(); // headers only: never read the body
-      const headers = new Headers();
-      for (const [k, v] of Object.entries(res.headers)) for (const x of [].concat(v)) headers.append(k, x);
-      resolve({ status: res.statusCode, headers });
-    });
-    req.on("timeout", () => req.destroy(Object.assign(new Error("timeout"), { code: "ETIMEDOUT" })));
-    req.on("error", reject);
-  });
-}
 
 async function guard(raw, L) {
   let u;
@@ -49,7 +26,7 @@ async function guard(raw, L) {
 function tlsInfo(hostname) {
   const { host, servername } = tlsTarget(hostname);
   return new Promise((resolve) => {
-    const s = tls.connect({ host, port: 443, servername, timeout: 5000, lookup: safeLookup }, () => {
+    const s = tls.connect({ host, port: 443, servername, lookup: safeLookup }, () => {
       const c = s.getPeerCertificate();
       const exp = c.valid_to ? new Date(c.valid_to) : null;
       resolve({ protocol: s.getProtocol(), issuer: c.issuer?.O || c.issuer?.CN || null, expiresAt: exp?.toISOString() ?? null,
@@ -57,7 +34,8 @@ function tlsInfo(hostname) {
       s.end();
     });
     s.on("error", (e) => resolve({ protocol: null, issuer: null, expiresAt: null, daysLeft: null, error: e.message }));
-    s.on("timeout", () => { s.destroy(); resolve({ protocol: null, issuer: null, expiresAt: null, daysLeft: null, error: "timeout" }); });
+    const timer = setTimeout(() => s.destroy(new Error("timeout")), 5000);
+    s.on("close", () => clearTimeout(timer));
   });
 }
 
@@ -76,10 +54,11 @@ export default async function handler(req, res) {
   try {
     let target = await guard(String(url || "").trim(), L);
     const chain = [];
+    const deadline = AbortSignal.timeout(SCAN_MS);
     let r;
     for (let hop = 0; ; hop++) {
       chain.push(target.href);
-      r = await request(target);
+      r = await request(target, deadline);
       const loc = r.headers.get("location");
       if (r.status < 300 || r.status >= 400 || !loc) break;
       if (hop === MAX_REDIRECTS) throw [400, L("Demasiados redirecionamentos", "Too many redirects")];
