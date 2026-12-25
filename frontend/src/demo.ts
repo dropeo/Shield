@@ -34,8 +34,16 @@ function seed(): Db {
   return db;
 }
 
-const load = (): Db => { try { return JSON.parse(localStorage.getItem(KEY)!) || seed(); } catch { return seed(); } };
-const save = (db: Db) => localStorage.setItem(KEY, JSON.stringify(db));
+let memory: Db | null = null; // used when storage is blocked or full: the demo then lasts until the page is reloaded
+const load = (): Db => { if (memory) return memory; try { return JSON.parse(localStorage.getItem(KEY)!) || seed(); } catch { return seed(); } };
+const save = (db: Db) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    memory = null;
+  } catch {
+    memory = db;
+  }
+};
 
 function alert(db: Db, severity: Severity, ruleName: string, title: string, description: string, sourceIp: string): Alert {
   const a: Alert = { id: ++db.seq, severity, ruleName, title, description, sourceIp, status: "OPEN", createdAt: iso(Date.now()), resolvedAt: null, resolvedBy: null };
