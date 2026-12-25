@@ -66,3 +66,14 @@ test("an address typed without https:// is accepted", () => {
   assert.equal(withScheme(undefined), "");
   assert.throws(() => new URL(withScheme("javascript:alert(1)")));
 });
+
+test("a CSP that lets any script in does not count as XSS protection", () => {
+  const open = (csp) => titles(check({ "content-security-policy": csp })).includes("CSP does not limit scripts");
+  assert.equal(open("frame-ancestors 'none'"), true);
+  assert.equal(open("upgrade-insecure-requests"), true);
+  assert.equal(open("script-src * 'unsafe-inline'"), true);
+  assert.equal(open("default-src https: data:"), true);
+  assert.equal(open("default-src 'self'; img-src * data:"), false);
+  assert.equal(open("script-src 'none'"), false);
+  assert.equal(open("script-src 'nonce-abc' 'strict-dynamic' https:"), false);
+});
