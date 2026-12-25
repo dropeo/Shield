@@ -22,6 +22,7 @@ public final class HeaderAnalyzer {
     public record Analysis(List<Finding> findings, List<String> passed) {}
 
     private static final Pattern MAX_AGE = Pattern.compile("max-age\\s*=\\s*\"?(\\d+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SAME_SITE = Pattern.compile("samesite\\s*=\\s*(lax|strict)");
     private static final Pattern HAS_DIGIT = Pattern.compile("\\d");
     private static final List<String> ANY_ORIGIN = List.of("*", "http:", "https:", "data:");
     private static final long HSTS_MIN_SECONDS = 15_552_000L; // 180 dias
@@ -252,7 +253,7 @@ public final class HeaderAnalyzer {
             }
             if (https && !attrs.contains("secure")) noSecure.add(name);
             if (!attrs.contains("httponly")) noHttpOnly.add(name);
-            if (attrs.stream().noneMatch(a -> a.startsWith("samesite"))) noSameSite.add(name);
+            if (attrs.stream().noneMatch(a -> SAME_SITE.matcher(a).matches())) noSameSite.add(name);
         }
         if (all.isEmpty()) return;
         if (!noSecure.isEmpty()) {
@@ -266,8 +267,8 @@ public final class HeaderAnalyzer {
                     "Adicionar HttpOnly a cookies que o JavaScript não precisa de ler."));
         }
         if (!noSameSite.isEmpty()) {
-            f.add(new Finding("Cookies", LOW, "Cookies sem SameSite",
-                    "Maior exposição a ataques CSRF. Cookies: " + String.join(", ", noSameSite) + ".",
+            f.add(new Finding("Cookies", LOW, "Cookies sem proteção SameSite",
+                    "Sem SameSite, ou com SameSite=None, há maior exposição a ataques CSRF. Cookies: " + String.join(", ", noSameSite) + ".",
                     "Adicionar SameSite=Lax ou Strict."));
         }
         if (noSecure.isEmpty() && noHttpOnly.isEmpty() && noSameSite.isEmpty()) {

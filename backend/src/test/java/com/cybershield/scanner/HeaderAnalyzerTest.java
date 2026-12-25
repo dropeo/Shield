@@ -144,6 +144,12 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void sameSiteNoneIsNotCsrfProtection() {
+        HttpHeaders h = headers(Map.of("set-cookie", List.of("sessao=abc; Secure; HttpOnly; SameSite=None")));
+        assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "SameSite", FindingSeverity.LOW));
+    }
+
+    @Test
     void secureCookieProducesNoCookieFindings() {
         HttpHeaders h = headers(Map.of("set-cookie", List.of("sessao=abc; Secure; HttpOnly; SameSite=Lax")));
         Analysis a = HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h);
