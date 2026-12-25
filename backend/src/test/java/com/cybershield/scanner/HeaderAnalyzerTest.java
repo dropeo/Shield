@@ -87,6 +87,19 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void repeatedHeadersAreAllRead() {
+        for (List<String> csp : List.of(List.of("default-src 'self'", "frame-ancestors 'none'"), List.of("default-src 'self', frame-ancestors 'none'"))) {
+            Analysis a = HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), headers(Map.of("content-security-policy", csp)));
+            assertFalse(has(a, "clickjacking", FindingSeverity.MEDIUM), csp.toString());
+            assertFalse(has(a, "não limita os scripts", FindingSeverity.MEDIUM), csp.toString());
+        }
+        assertFalse(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"),
+                headers(Map.of("x-frame-options", List.of("SAMEORIGIN, SAMEORIGIN")))), "clickjacking", FindingSeverity.MEDIUM));
+        assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"),
+                headers(Map.of("x-frame-options", List.of("DENY", "ALLOWALL")))), "clickjacking", FindingSeverity.MEDIUM));
+    }
+
+    @Test
     void referrerPolicyThatLeaksUrlsIsFlagged() {
         HttpHeaders h = headers(Map.of("referrer-policy", List.of("unsafe-url")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "Referrer-Policy permissiva", FindingSeverity.LOW));

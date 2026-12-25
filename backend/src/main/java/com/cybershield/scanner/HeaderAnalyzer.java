@@ -3,10 +3,13 @@ package com.cybershield.scanner;
 import java.net.URI;
 import java.net.http.HttpHeaders;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -156,7 +159,9 @@ public final class HeaderAnalyzer {
                     "Definir uma CSP restritiva, por exemplo default-src 'self', e ir abrindo só o necessário."));
             return;
         }
-        ScriptRules scripts = scriptRules(directives(v.get()));
+        // Para um script correr tem de passar em todas as políticas, por isso conta a mais restritiva
+        ScriptRules scripts = policies(h).stream().map(HeaderAnalyzer::scriptRules)
+                .min(Comparator.naturalOrder()).orElse(ScriptRules.OPEN);
         if (scripts == ScriptRules.OPEN) {
             f.add(new Finding("Cabeçalhos", MEDIUM, "CSP não limita os scripts",
                     "A política existe, mas deixa carregar scripts de qualquer origem: contra XSS vale o mesmo que não ter CSP.",
@@ -189,10 +194,14 @@ public final class HeaderAnalyzer {
 
     private static void clickjacking(HttpHeaders h, List<Finding> f, List<String> ok) {
         // Um cabeçalho que deixa entrar toda a gente não protege. frame-ancestors, se existir, manda no X-Frame-Options.
-        List<String> ancestors = directives(first(h, "content-security-policy").orElse("")).get("frame-ancestors");
-        boolean blocked = ancestors != null
-                ? ancestors.stream().noneMatch(v -> v.equals("*") || v.equals("http:") || v.equals("https:"))
-                : first(h, "x-frame-options").map(v -> v.equalsIgnoreCase("deny") || v.equalsIgnoreCase("sameorigin")).orElse(false);
+        List<List<String>> ancestors = policies(h).stream().map(d -> d.get("frame-ancestors")).filter(Objects::nonNull).toList();
+        // Um proxy pode repetir o X-Frame-Options ("DENY, DENY"): protege se todos os valores protegerem
+        List<String> frameOptions = Arrays.stream(String.join(",", h.allValues("x-frame-options")).split(","))
+                .map(v -> v.trim().toLowerCase(Locale.ROOT)).toList();
+        boolean blocked = ancestors.isEmpty()
+                ? frameOptions.stream().allMatch(v -> v.equals("deny") || v.equals("sameorigin"))
+                : ancestors.stream().anyMatch(list -> list.stream()
+                        .noneMatch(v -> v.equals("*") || v.equals("http:") || v.equals("https:")));
         if (blocked) {
             ok.add("Proteção contra clickjacking");
         } else {
@@ -264,6 +273,15 @@ public final class HeaderAnalyzer {
         if (noSecure.isEmpty() && noHttpOnly.isEmpty() && noSameSite.isEmpty()) {
             ok.add("Cookies com flags de segurança");
         }
+    }
+
+    /** Uma página pode enviar várias CSP (cabeçalho repetido ou separadas por vírgulas) e todas se aplicam. */
+    private static List<Map<String, List<String>>> policies(HttpHeaders h) {
+        return h.allValues("content-security-policy").stream()
+                .flatMap(v -> Arrays.stream(v.split(",")))
+                .filter(p -> !p.isBlank())
+                .map(HeaderAnalyzer::directives)
+                .toList();
     }
 
     /** CSP como diretiva -> valores; se uma diretiva se repetir, os browsers usam a primeira. */
