@@ -2,6 +2,7 @@
 // so repeated runs look like different real attacks. Runs are kept in localStorage (attack history).
 // Texts are written in the language active when the run happens, like a real log.
 import { locale, tr } from "./i18n";
+import { write } from "./storage";
 export type Actor = "atk" | "srv" | "ids";
 export type Line = [Actor, string];
 export type Outcome = "blocked" | "partial" | "compromised" | "logged";
@@ -157,4 +158,4 @@ export function newRun(scenario: string, title: string): AttackRun {
 
 const KEY = "cybershield.history";
 export const loadHistory = (): AttackRun[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
-export const saveHistory = (runs: AttackRun[]) => localStorage.setItem(KEY, JSON.stringify(runs.slice(0, 300)));
+export const saveHistory = (runs: AttackRun[]) => write("localStorage", KEY, JSON.stringify(runs.slice(0, 300)));

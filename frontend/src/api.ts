@@ -56,7 +56,10 @@ const KEY = "cybershield.session";
 export const DEMO = import.meta.env.VITE_DEMO === "true";
 const http = (path: string, init?: RequestInit) => (DEMO ? demoFetch(path, init) : fetch(path, init));
 
+let memory: LoginResponse | null = null; // usada quando o browser bloqueia o sessionStorage
+
 export function loadSession(): LoginResponse | null {
+  if (memory) return memory;
   try {
     const raw = sessionStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as LoginResponse) : null;
@@ -66,11 +69,12 @@ export function loadSession(): LoginResponse | null {
 }
 
 export function saveSession(session: LoginResponse | null): void {
+  memory = null;
   try {
     if (session) sessionStorage.setItem(KEY, JSON.stringify(session));
     else sessionStorage.removeItem(KEY);
   } catch {
-    /* sessionStorage indisponível: a sessão fica só em memória */
+    memory = session; // sessionStorage indisponível: a sessão dura até recarregar a página
   }
 }
 

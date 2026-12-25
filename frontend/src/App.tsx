@@ -4,6 +4,7 @@ import Login from "./components/Login";
 import { Icon } from "./components/Icon";
 import LangSwitch from "./components/LangSwitch";
 import { tr, useLang } from "./i18n";
+import { read, write } from "./storage";
 
 // Cada aba vira um chunk separado: o login abre sem baixar os gráficos
 const loadDashboard = () => import("./components/Dashboard");
@@ -19,7 +20,7 @@ export default function App() {
   useEffect(() => { document.title = tr("CyberShield · SIEM", "CyberShield · SIEM"); }, [lang]);
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
   const [tab, setTab] = useState<Tab>("dashboard");
-  const [showGuide, setShowGuide] = useState(!localStorage.getItem("shield_guide_seen"));
+  const [showGuide, setShowGuide] = useState(!read("localStorage", "shield_guide_seen"));
 
   // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function App() {
   if (!session) return <Login onLogin={handleLogin} />;
 
   const closeGuide = (next?: Tab) => {
-    localStorage.setItem("shield_guide_seen", "1");
+    write("localStorage", "shield_guide_seen", "1");
     setShowGuide(false);
     if (next) setTab(next);
   };
