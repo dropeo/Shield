@@ -26,6 +26,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const result = useMemo(() => (text.trim() ? analyze(text) : null), [text]);
 
   async function readFile(file?: File) {
@@ -39,9 +40,17 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
   }
 
   async function send() {
-    if (!result) return;
-    const r = await ingestFindings(result.list.map(({ why: _why, ...f }) => f));
-    setSent(tr(`${r.eventsCreated} evento(s) e ${r.alertsGenerated} alerta(s) criados no dashboard.`, `${r.eventsCreated} event(s) and ${r.alertsGenerated} alert(s) created on the dashboard.`));
+    if (!result || sending) return;
+    setSending(true); // a double click would create every event and alert twice
+    setError(null);
+    try {
+      const r = await ingestFindings(result.list.map(({ why: _why, ...f }) => f));
+      setSent(tr(`${r.eventsCreated} evento(s) e ${r.alertsGenerated} alerta(s) criados no dashboard.`, `${r.eventsCreated} event(s) and ${r.alertsGenerated} alert(s) created on the dashboard.`));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSending(false);
+    }
   }
 
   const ips = result ? new Set(result.list.map((f) => f.ip)).size : 0;
@@ -94,7 +103,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
           )}
           {DEMO && result.list.length > 0 && (
             <div className="row mt">
-              {sent ? <><span>{sent}</span><button className="primary" onClick={onSent}>{tr("Ver no dashboard", "See on the dashboard")}</button></> : <button className="primary" onClick={send}>{tr("Enviar achados para o dashboard", "Send findings to the dashboard")}</button>}
+              {sent ? <><span>{sent}</span><button className="primary" onClick={onSent}>{tr("Ver no dashboard", "See on the dashboard")}</button></> : <button className="primary" onClick={send} disabled={sending}>{tr("Enviar achados para o dashboard", "Send findings to the dashboard")}</button>}
             </div>
           )}
         </section>
