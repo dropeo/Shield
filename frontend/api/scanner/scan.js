@@ -41,7 +41,9 @@ function tlsInfo(hostname) {
 
 export default async function handler(req, res) {
   const fail = (status, error) => res.status(status).json({ error });
-  const L = (pt, en) => (req.body?.lang === "en" ? en : pt);
+  let body = null;
+  try { body = req.body; } catch { /* Vercel parses the JSON here and throws when it is broken */ }
+  const L = (pt, en) => (body?.lang === "en" ? en : pt);
   if (req.method !== "POST") return fail(405, L("Método não suportado", "Method not allowed"));
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
   const now = Date.now(), h = hits.get(ip) || { n: 0, reset: now + 60_000 };
@@ -49,7 +51,8 @@ export default async function handler(req, res) {
   if (hits.size > 5000) for (const [k, v] of hits) if (now > v.reset) hits.delete(k); // bound memory on warm instances
   hits.set(ip, h);
   if (++h.n > 10) return fail(429, L("Demasiados pedidos. Aguarde um minuto.", "Too many requests. Wait a minute."));
-  const { url, authorized } = req.body || {};
+  if (!body || typeof body !== "object") return fail(400, L("Pedido inválido", "Invalid request"));
+  const { url, authorized } = body;
   if (authorized !== true) return fail(400, L("Confirme que tem autorização para analisar este site", "Confirm you are authorised to scan this site"));
   try {
     let target = await guard(withScheme(url), L);
