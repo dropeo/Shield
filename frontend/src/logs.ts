@@ -1,0 +1,41 @@
+import type { LogFinding, Severity } from "./api";
+
+// Reads web server access logs (nginx/Apache "combined" format) and flags attack patterns.
+// Everything runs in the browser; the file is only read as text, never executed or uploaded.
+const LINE = /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+(?: "[^"]*" "([^"]*)")?/;
+
+const RULES: { kind: string; severity: Severity; test: (path: string, ua: string) => boolean; why: [string, string] }[] = [
+  { kind: "Injeção de SQL", severity: "HIGH", why: ["tenta alterar a consulta ao banco de dados", "tries to change the database query"],
+    test: (p) => /(union(\s|\+|%20)+select|'\s*or\s*'?1'?\s*=\s*'?1|%27|sleep\(|information_schema|;\s*drop\s)/i.test(p) },
+  { kind: "XSS", severity: "HIGH", why: ["tenta injetar JavaScript na página", "tries to inject JavaScript into the page"],
+    test: (p) => /(<script|%3cscript|javascript:|onerror=|%3csvg)/i.test(p) },
+  { kind: "Path traversal", severity: "HIGH", why: ["tenta ler arquivos fora da pasta pública", "tries to read files outside the public folder"],
+    test: (p) => /(\.\.\/|\.\.%2f|%2e%2e|\/etc\/passwd|win\.ini)/i.test(p) },
+  { kind: "Arquivo sensível", severity: "MEDIUM", why: ["procura segredos ou painéis expostos", "looks for exposed secrets or admin panels"],
+    test: (p) => /(\/\.env|\/\.git|wp-admin|wp-login|phpmyadmin|\/config\.php|\.bak$|\.sql$)/i.test(p) },
+  { kind: "Scanner automático", severity: "MEDIUM", why: ["ferramenta conhecida de varredura de vulnerabilidades", "known vulnerability scanning tool"],
+    test: (_, ua) => /(sqlmap|nikto|nmap|masscan|zgrab|gobuster|dirbuster|wpscan|nuclei)/i.test(ua) },
+];
+
+export function analyze(text: string) {
+  const findings = new Map<string, LogFinding & { why: [string, string] }>();
+  const fails = new Map<string, number>();
+  let parsed = 0, skipped = 0;
+  const add = (kind: string, severity: Severity, ip: string, sample: string, why: [string, string]) => {
+    const k = kind + ip, f = findings.get(k);
+    if (f) f.count++; else findings.set(k, { kind, severity, ip, count: 1, sample, why });
+  };
+  for (const raw of text.split(/\r?\n/).slice(0, 50_000)) {
+    const m = LINE.exec(raw.trim());
+    if (!m) { if (raw.trim()) skipped++; continue; }
+    parsed++;
+    const [, ip, , method, path, status, ua = ""] = m;
+    let decoded = path;
+    try { decoded = decodeURIComponent(path.replace(/\+/g, " ")); } catch { /* keep raw */ }
+    for (const r of RULES) if (r.test(path, ua) || r.test(decoded, ua)) add(r.kind, r.severity, ip, `${method} ${decoded}`.slice(0, 160), r.why);
+    if (method === "POST" && /login|signin|auth/i.test(path) && (status === "401" || status === "403")) fails.set(ip, (fails.get(ip) ?? 0) + 1);
+  }
+  fails.forEach((n, ip) => { if (n >= 5) findings.set("bf" + ip, { kind: "Força bruta", severity: "CRITICAL", ip, count: n, sample: `${n} logins recusados seguidos`, why: ["muitas tentativas de senha a partir do mesmo IP", "many password attempts from the same IP"] }); });
+  const order: Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+  return { parsed, skipped, list: [...findings.values()].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity) || b.count - a.count) };
+}

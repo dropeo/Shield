@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { analyze } from "./logs.ts";
+
+const line = (path, { ip = "203.0.113.9", method = "GET", status = 200, ua = "Mozilla/5.0" } = {}) =>
+  `${ip} - - [05/Dec/2026:10:01:02 +0000] "${method} ${path} HTTP/1.1" ${status} 512 "-" "${ua}"`;
+const kinds = (...paths) => analyze(paths.map((p) => line(p)).join("\n")).list.map((f) => f.kind);
+
+test("each attack is recognised, and ordinary requests are not", () => {
+  assert.deepEqual(kinds("/", "/produtos?id=7", "/assets/app.js"), []);
+  assert.deepEqual(kinds("/p?id=7'+OR+'1'='1"), ["Injeção de SQL"]);
+  assert.deepEqual(kinds("/p?id=7+UNION+SELECT+user+FROM+users"), ["Injeção de SQL"]);
+  assert.deepEqual(kinds("/busca?q=%3Cscript%3Ealert(1)%3C/script%3E"), ["XSS"]);
+  assert.deepEqual(kinds("/download?file=../../etc/passwd"), ["Path traversal"]);
+  assert.deepEqual(kinds("/.env"), ["Arquivo sensível"]);
+  assert.equal(analyze(line("/", { ua: "sqlmap/1.8" })).list[0].kind, "Scanner automático");
+});
+
+test("five refused logins from one address are brute force, four are not", () => {
+  const logins = (n) => analyze(Array(n).fill(line("/login", { method: "POST", status: 401 })).join("\n")).list;
+  assert.deepEqual(logins(4), []);
+  assert.deepEqual(logins(5).map((f) => [f.kind, f.severity, f.count]), [["Força bruta", "CRITICAL", 5]]);
+});
+
+test("lines in another format are counted apart", () => {
+  const r = analyze(`${line("/")}\nnot a log line\n\n`);
+  assert.deepEqual([r.parsed, r.skipped], [1, 1]);
+});
