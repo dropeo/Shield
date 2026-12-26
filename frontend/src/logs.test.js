@@ -26,3 +26,9 @@ test("lines in another format are counted apart", () => {
   const r = analyze(`${line("/")}\nnot a log line\n\n`);
   assert.deepEqual([r.parsed, r.skipped], [1, 1]);
 });
+
+test("a name with an apostrophe is not SQL injection", () => {
+  assert.deepEqual(kinds("/busca?q=O%27Reilly", "/busca?q=O'Reilly", "/busca?q=C%C3%B4te+d%27Or", "/busca?q=rock+%27n%27+roll"), []);
+  for (const p of ["/p?id=1%27--", "/p?id=1%27%20or%20%272%27=%272", "/p?id=1%27;drop+table+x", "/p?id=1'+and+1>0", "/p?id=1%27||sleep(5)"])
+    assert.deepEqual(kinds(p), ["Injeção de SQL"], p);
+});

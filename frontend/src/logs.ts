@@ -4,9 +4,10 @@ import type { LogFinding, Severity } from "./api";
 // Everything runs in the browser; the file is only read as text, never executed or uploaded.
 const LINE = /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+(?: "[^"]*" "([^"]*)")?/;
 
+// A quote alone is not an attack (O'Reilly, Côte d'Or): it has to be followed by SQL
 const RULES: { kind: string; severity: Severity; test: (path: string, ua: string) => boolean; why: [string, string] }[] = [
   { kind: "Injeção de SQL", severity: "HIGH", why: ["tenta alterar a consulta ao banco de dados", "tries to change the database query"],
-    test: (p) => /(union(\s|\+|%20)+select|'\s*or\s*'?1'?\s*=\s*'?1|%27|sleep\(|information_schema|;\s*drop\s)/i.test(p) },
+    test: (p) => /(union(\s|\+|%20)+select|'\s*or\s*'?1'?\s*=\s*'?1|'\s*(--|;|\|\||(or|and)\s+\S+\s*(=|<|>|like\b))|sleep\(|information_schema|;\s*drop\s)/i.test(p) },
   { kind: "XSS", severity: "HIGH", why: ["tenta injetar JavaScript na página", "tries to inject JavaScript into the page"],
     test: (p) => /(<script|%3cscript|javascript:|onerror=|%3csvg)/i.test(p) },
   { kind: "Path traversal", severity: "HIGH", why: ["tenta ler arquivos fora da pasta pública", "tries to read files outside the public folder"],
