@@ -88,7 +88,8 @@ export function analyze(https, h, cookies, tlsI, L) {
   else ok.push(L("Content-Security-Policy definida", "Content-Security-Policy set"));
   if (framingBlocked(csp, get("x-frame-options"))) ok.push(L("Proteção contra clickjacking", "Clickjacking protection"));
   else F(L("Cabeçalhos", "Headers"), "MEDIUM", L("Sem proteção contra clickjacking", "No clickjacking protection"), L("Outro site pode embeber esta página num iframe e enganar o utilizador para clicar em coisas escondidas.", "Another site can embed this page in an iframe and trick the user into clicking hidden things."), L("Adicionar X-Frame-Options: DENY ou a diretiva CSP frame-ancestors 'none'.", "Add X-Frame-Options: DENY or the CSP directive frame-ancestors 'none'."));
-  if ((get("x-content-type-options") || "").toLowerCase() === "nosniff") ok.push("X-Content-Type-Options: nosniff");
+  // A proxy can repeat the header ("nosniff, nosniff"); browsers read the first value
+  if ((get("x-content-type-options") || "").split(",")[0].trim().toLowerCase() === "nosniff") ok.push("X-Content-Type-Options: nosniff");
   else F(L("Cabeçalhos", "Headers"), "LOW", L("X-Content-Type-Options em falta", "Missing X-Content-Type-Options"), L("Sem 'nosniff', alguns browsers tentam adivinhar o tipo de ficheiro, o que pode transformar uploads em scripts executáveis.", "Without 'nosniff', some browsers guess the file type, which can turn uploads into executable scripts."), L("Adicionar o cabeçalho X-Content-Type-Options: nosniff.", "Add the header X-Content-Type-Options: nosniff."));
   // With a list, browsers use the last policy
   const referrer = (get("referrer-policy") || "").split(",").at(-1).trim().toLowerCase();

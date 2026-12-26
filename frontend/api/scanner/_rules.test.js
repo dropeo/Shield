@@ -110,3 +110,9 @@ test("script-src-elem and script-src-attr replace script-src", () => {
   assert.ok(!csp("script-src 'self'; script-src-elem 'self' https://cdn.example").some((t) => t.startsWith("CSP")));
   assert.ok(!csp("script-src *; script-src-elem 'self'; script-src-attr 'none'").includes("CSP does not limit scripts"));
 });
+
+test("a nosniff header repeated by a proxy is still nosniff", () => {
+  const missing = (h) => titles(check(h)).includes("Missing X-Content-Type-Options");
+  assert.equal(missing([["x-content-type-options", "nosniff"], ["x-content-type-options", "nosniff"]]), false);
+  assert.equal(missing({ "x-content-type-options": "none, nosniff" }), true);
+});
