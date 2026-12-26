@@ -200,6 +200,14 @@ class HeaderAnalyzerTest {
         assertFalse(has(csp("frame-ancestors https://*.exemplo.test"), "clickjacking", FindingSeverity.MEDIUM));
     }
 
+    @Test
+    void scriptSrcElemAndAttrReplaceScriptSrc() {
+        assertTrue(has(csp("script-src 'self'; script-src-elem *"), "não limita os scripts", FindingSeverity.MEDIUM));
+        assertTrue(has(csp("default-src 'self'; script-src-attr 'unsafe-inline'"), "unsafe-inline", FindingSeverity.LOW));
+        assertTrue(csp("script-src 'self'; script-src-elem 'self' https://cdn.exemplo").passed().contains("Content-Security-Policy definida"));
+        assertFalse(has(csp("script-src *; script-src-elem 'self'; script-src-attr 'none'"), "não limita os scripts", FindingSeverity.MEDIUM));
+    }
+
     private static Analysis csp(String value) {
         return HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), headers(Map.of("content-security-policy", List.of(value))));
     }

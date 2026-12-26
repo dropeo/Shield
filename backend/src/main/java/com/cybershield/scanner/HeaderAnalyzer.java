@@ -185,17 +185,24 @@ public final class HeaderAnalyzer {
     }
 
     private static ScriptRules scriptRules(Map<String, List<String>> d) {
-        List<String> v = d.getOrDefault("script-src", d.get("default-src"));
-        if (v == null) {
+        List<String> base = d.getOrDefault("script-src", d.get("default-src"));
+        // As tags <script> e os atributos onclick podem ter regras próprias, que substituem o script-src
+        List<String> tags = d.getOrDefault("script-src-elem", base);
+        List<String> attributes = d.getOrDefault("script-src-attr", base);
+        if (tags == null) {
             return ScriptRules.OPEN; // uma CSP só com frame-ancestors, por exemplo, nada diz sobre scripts
         }
-        // Os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash, e os endereços ao lado de 'strict-dynamic'
-        boolean nonceOrHash = v.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
-        if (!v.contains("'strict-dynamic'") && v.stream().anyMatch(HeaderAnalyzer::anyOrigin)) {
+        if (!tags.contains("'strict-dynamic'") && tags.stream().anyMatch(HeaderAnalyzer::anyOrigin)) {
             return ScriptRules.OPEN;
         }
-        return v.contains("'unsafe-eval'") || (v.contains("'unsafe-inline'") && !nonceOrHash)
+        return base == null || base.contains("'unsafe-eval'") || allowsInline(tags) || allowsInline(attributes)
                 ? ScriptRules.WEAK : ScriptRules.STRICT;
+    }
+
+    /** Os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash, e os endereços ao lado de 'strict-dynamic'. */
+    private static boolean allowsInline(List<String> v) {
+        boolean nonceOrHash = v != null && v.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
+        return v == null || (v.contains("'unsafe-inline'") && !nonceOrHash);
     }
 
     private static void clickjacking(HttpHeaders h, List<Finding> f, List<String> ok) {
