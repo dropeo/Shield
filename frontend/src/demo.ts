@@ -131,7 +131,8 @@ function route(method: string, path: string, body: Record<string, unknown>, user
   else if (method === "POST" && /^\/api\/alerts\/\d+\/resolve$/.test(path)) {
     const a = db.alerts.find((x) => x.id === Number(path.split("/")[3]));
     if (!a) throw [404, "Alerta não encontrado"];
-    Object.assign(a, { status: "RESOLVED", resolvedAt: iso(Date.now()), resolvedBy: user });
+    // As in the backend: resolving again keeps who closed it first, and when
+    if (a.status === "OPEN") Object.assign(a, { status: "RESOLVED", resolvedAt: iso(Date.now()), resolvedBy: user });
     out = a;
   } else if (method === "POST" && path.startsWith("/api/simulator/")) out = simulate(db, path.slice(15));
   else if (method === "POST" && path === "/api/logs/ingest") out = ingest(db, body);
