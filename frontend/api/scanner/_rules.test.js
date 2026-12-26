@@ -92,3 +92,13 @@ test("SameSite=None is not CSRF protection", () => {
   assert.equal(missing("s=1; Secure; HttpOnly; SameSite=Lax"), false);
   assert.equal(missing("s=1; Secure; HttpOnly; samesite=strict"), false);
 });
+
+test("a wildcard host with a scheme or a port still means any site", () => {
+  const csp = (v) => titles(check({ "content-security-policy": v }));
+  for (const any of ["https://*", "http://*", "*:443", "https://*:*"]) {
+    assert.ok(csp(`script-src ${any}`).includes("CSP does not limit scripts"), any);
+    assert.ok(csp(`frame-ancestors ${any}`).includes("No clickjacking protection"), any);
+  }
+  assert.ok(!csp("script-src https://*.example.com").includes("CSP does not limit scripts"));
+  assert.ok(!csp("frame-ancestors https://*.example.com").includes("No clickjacking protection"));
+});

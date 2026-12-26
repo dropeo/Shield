@@ -40,13 +40,16 @@ function directives(csp) {
 // A page can send several policies (repeated headers arrive joined by commas) and all of them apply.
 const policies = (csp) => (csp || "").split(",").filter((p) => p.trim()).map(directives);
 
+// Sources that match every site: *, a bare scheme, or a scheme with any host (https://*, *:443)
+const anySite = (v) => /^(https?:|data:|(https?:\/\/)?\*(:(\d+|\*))?)$/.test(v);
+
 // Only the script rules matter for XSS: "open" lets any script in, "weak" lets inline scripts or eval in.
 function scriptRules(d) {
   const v = d.get("script-src") ?? d.get("default-src");
   if (!v) return "open"; // a CSP with only frame-ancestors, for example, says nothing about scripts
   // Browsers ignore 'unsafe-inline' next to a nonce or a hash, and addresses next to 'strict-dynamic'
   const trusted = v.some((x) => /^'(nonce-|sha(256|384|512)-)/.test(x));
-  if (!v.includes("'strict-dynamic'") && v.some((x) => ["*", "http:", "https:", "data:"].includes(x))) return "open";
+  if (!v.includes("'strict-dynamic'") && v.some(anySite)) return "open";
   return v.includes("'unsafe-eval'") || (v.includes("'unsafe-inline'") && !trusted) ? "weak" : "strict";
 }
 
@@ -59,7 +62,7 @@ function scriptsAllowed(csp) {
 // A header that lets everyone in is no protection. frame-ancestors, when present, overrides X-Frame-Options.
 function framingBlocked(csp, xfo) {
   const ancestors = policies(csp).map((d) => d.get("frame-ancestors")).filter(Boolean);
-  if (ancestors.length) return ancestors.some((list) => !list.some((v) => ["*", "http:", "https:"].includes(v)));
+  if (ancestors.length) return ancestors.some((list) => !list.some(anySite));
   return !!xfo && xfo.split(",").every((v) => /^(deny|sameorigin)$/i.test(v.trim()));
 }
 
