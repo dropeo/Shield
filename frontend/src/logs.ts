@@ -18,6 +18,12 @@ const RULES: { kind: string; severity: Severity; test: (path: string, ua: string
     test: (_, ua) => /(sqlmap|nikto|nmap|masscan|zgrab|gobuster|dirbuster|wpscan|nuclei)/i.test(ua) },
 ];
 
+// Piece by piece: with decodeURIComponent on the whole path, one invalid %zz left the rest unread and hid the attack
+const decode = (path: string) =>
+  path.replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
+    try { return decodeURIComponent(run); } catch { return run.replace(/%(..)/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))); }
+  });
+
 export function analyze(text: string) {
   const findings = new Map<string, LogFinding & { why: [string, string] }>();
   const fails = new Map<string, number>();
@@ -31,8 +37,7 @@ export function analyze(text: string) {
     if (!m) { if (raw.trim()) skipped++; continue; }
     parsed++;
     const [, ip, , method, path, status, ua = ""] = m;
-    let decoded = path;
-    try { decoded = decodeURIComponent(path.replace(/\+/g, " ")); } catch { /* keep raw */ }
+    const decoded = decode(path.replace(/\+/g, " "));
     for (const r of RULES) if (r.test(path, ua) || r.test(decoded, ua)) add(r.kind, r.severity, ip, `${method} ${decoded}`.slice(0, 160), r.why);
     if (method === "POST" && /login|signin|auth/i.test(path) && (status === "401" || status === "403")) fails.set(ip, (fails.get(ip) ?? 0) + 1);
   }
