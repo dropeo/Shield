@@ -102,3 +102,11 @@ test("a wildcard host with a scheme or a port still means any site", () => {
   assert.ok(!csp("script-src https://*.example.com").includes("CSP does not limit scripts"));
   assert.ok(!csp("frame-ancestors https://*.example.com").includes("No clickjacking protection"));
 });
+
+test("script-src-elem and script-src-attr replace script-src", () => {
+  const csp = (v) => titles(check({ "content-security-policy": v }));
+  assert.ok(csp("script-src 'self'; script-src-elem *").includes("CSP does not limit scripts"));
+  assert.ok(csp("default-src 'self'; script-src-attr 'unsafe-inline'").includes("CSP allows 'unsafe-inline' or 'unsafe-eval'"));
+  assert.ok(!csp("script-src 'self'; script-src-elem 'self' https://cdn.example").some((t) => t.startsWith("CSP")));
+  assert.ok(!csp("script-src *; script-src-elem 'self'; script-src-attr 'none'").includes("CSP does not limit scripts"));
+});

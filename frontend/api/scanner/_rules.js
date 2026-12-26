@@ -45,12 +45,15 @@ const anySite = (v) => /^(https?:|data:|(https?:\/\/)?\*(:(\d+|\*))?)$/.test(v);
 
 // Only the script rules matter for XSS: "open" lets any script in, "weak" lets inline scripts or eval in.
 function scriptRules(d) {
-  const v = d.get("script-src") ?? d.get("default-src");
-  if (!v) return "open"; // a CSP with only frame-ancestors, for example, says nothing about scripts
+  const base = d.get("script-src") ?? d.get("default-src");
+  // <script> tags and onclick-style attributes can have rules of their own, which replace script-src for them
+  const tags = d.get("script-src-elem") ?? base;
+  const attributes = d.get("script-src-attr") ?? base;
+  if (!tags) return "open"; // a CSP with only frame-ancestors, for example, says nothing about scripts
+  if (!tags.includes("'strict-dynamic'") && tags.some(anySite)) return "open";
   // Browsers ignore 'unsafe-inline' next to a nonce or a hash, and addresses next to 'strict-dynamic'
-  const trusted = v.some((x) => /^'(nonce-|sha(256|384|512)-)/.test(x));
-  if (!v.includes("'strict-dynamic'") && v.some(anySite)) return "open";
-  return v.includes("'unsafe-eval'") || (v.includes("'unsafe-inline'") && !trusted) ? "weak" : "strict";
+  const inline = (v) => !v || (v.includes("'unsafe-inline'") && !v.some((x) => /^'(nonce-|sha(256|384|512)-)/.test(x)));
+  return !base || base.includes("'unsafe-eval'") || inline(tags) || inline(attributes) ? "weak" : "strict";
 }
 
 // Every policy has to accept a script for it to run, so the strictest one counts.
