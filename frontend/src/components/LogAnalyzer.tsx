@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { td, tr } from "../i18n";
+import { locale, td, tr } from "../i18n";
 import { DEMO, Severity, ingestFindings } from "../api";
-import { analyze } from "../logs";
+import { analyze, MAX_LINES } from "../logs";
 
 const LABEL: Record<Severity, [string, string]> = { CRITICAL: ["Crítico", "Critical"], HIGH: ["Alto", "High"], MEDIUM: ["Médio", "Medium"], LOW: ["Baixo", "Low"] };
 
@@ -70,6 +70,10 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
             {result.parsed} {tr("linhas analisadas", "lines analysed")}{result.skipped ? tr(` · ${result.skipped} ignoradas (formato desconhecido)`, ` · ${result.skipped} skipped (unknown format)`) : ""} ·{" "}
             <strong>{result.list.length}</strong> {tr("achado(s) de", "finding(s) from")} <strong>{ips}</strong> IP(s)
           </p>
+          {result.unread > 0 && (
+            <p className="error">{tr(`Só as primeiras ${MAX_LINES.toLocaleString(locale())} linhas foram lidas; faltam ${result.unread.toLocaleString(locale())}. Divida o log para analisar o resto.`,
+              `Only the first ${MAX_LINES.toLocaleString(locale())} lines were read; ${result.unread.toLocaleString(locale())} are missing. Split the log to analyse the rest.`)}</p>
+          )}
           {result.list.length === 0 ? (
             <p>{tr("Nenhum padrão de ataque encontrado.", "No attack patterns found.")}</p>
           ) : (

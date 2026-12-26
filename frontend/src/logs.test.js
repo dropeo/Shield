@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyze } from "./logs.ts";
+import { analyze, MAX_LINES } from "./logs.ts";
 
 const line = (path, { ip = "203.0.113.9", method = "GET", status = 200, ua = "Mozilla/5.0" } = {}) =>
   `${ip} - - [05/Dec/2026:10:01:02 +0000] "${method} ${path} HTTP/1.1" ${status} 512 "-" "${ua}"`;
@@ -42,4 +42,10 @@ test("an attack encoded twice is still recognised", () => {
   assert.deepEqual(kinds("/download?file=%252e%252e%252f%252e%252e%252fsecret"), ["Path traversal"]);
   assert.deepEqual(kinds("/busca?q=%253Cscript%253Ealert(1)"), ["XSS"]);
   assert.deepEqual(kinds("/desconto?valor=100%2525"), []);
+});
+
+test("a log longer than the limit says how much was left unread", () => {
+  const long = Array(MAX_LINES + 3).fill(line("/")).join("\n");
+  assert.deepEqual([analyze(long).parsed, analyze(long).unread], [MAX_LINES, 3]);
+  assert.equal(analyze(line("/")).unread, 0);
 });

@@ -4,6 +4,8 @@ import type { LogFinding, Severity } from "./api";
 // Everything runs in the browser; the file is only read as text, never executed or uploaded.
 const LINE = /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+(?: "[^"]*" "([^"]*)")?/;
 
+export const MAX_LINES = 50_000; // the analysis runs while typing: more would freeze the page
+
 // A quote alone is not an attack (O'Reilly, Côte d'Or): it has to be followed by SQL
 const RULES: { kind: string; severity: Severity; test: (path: string, ua: string) => boolean; why: [string, string] }[] = [
   { kind: "Injeção de SQL", severity: "HIGH", why: ["tenta alterar a consulta ao banco de dados", "tries to change the database query"],
@@ -39,11 +41,12 @@ export function analyze(text: string) {
   const findings = new Map<string, LogFinding & { why: [string, string] }>();
   const fails = new Map<string, number>();
   let parsed = 0, skipped = 0;
+  const lines = text.split(/\r?\n/);
   const add = (kind: string, severity: Severity, ip: string, sample: string, why: [string, string]) => {
     const k = kind + ip, f = findings.get(k);
     if (f) f.count++; else findings.set(k, { kind, severity, ip, count: 1, sample, why });
   };
-  for (const raw of text.split(/\r?\n/).slice(0, 50_000)) {
+  for (const raw of lines.slice(0, MAX_LINES)) {
     const m = LINE.exec(raw.trim());
     if (!m) { if (raw.trim()) skipped++; continue; }
     parsed++;
@@ -54,5 +57,5 @@ export function analyze(text: string) {
   }
   fails.forEach((n, ip) => { if (n >= 5) findings.set("bf" + ip, { kind: "Força bruta", severity: "CRITICAL", ip, count: n, sample: `${n} logins recusados seguidos`, why: ["muitas tentativas de senha a partir do mesmo IP", "many password attempts from the same IP"] }); });
   const order: Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
-  return { parsed, skipped, list: [...findings.values()].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity) || b.count - a.count) };
+  return { parsed, skipped, unread: Math.max(0, lines.length - MAX_LINES), list: [...findings.values()].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity) || b.count - a.count) };
 }
