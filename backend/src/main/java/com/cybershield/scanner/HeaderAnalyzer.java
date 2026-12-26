@@ -24,7 +24,8 @@ public final class HeaderAnalyzer {
     private static final Pattern MAX_AGE = Pattern.compile("max-age\\s*=\\s*\"?(\\d+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern SAME_SITE = Pattern.compile("samesite\\s*=\\s*(lax|strict)");
     private static final Pattern HAS_DIGIT = Pattern.compile("\\d");
-    private static final List<String> ANY_ORIGIN = List.of("*", "http:", "https:", "data:");
+    // Fontes que servem para qualquer site: *, só o esquema, ou o esquema com qualquer host (https://*, *:443)
+    private static final Pattern ANY_ORIGIN = Pattern.compile("https?:|data:|(https?://)?\\*(:(\\d+|\\*))?");
     private static final long HSTS_MIN_SECONDS = 15_552_000L; // 180 dias
 
     private HeaderAnalyzer() {}
@@ -179,6 +180,10 @@ public final class HeaderAnalyzer {
     /** OPEN: qualquer script entra. WEAK: entram scripts inline ou eval. Só estas regras contam para XSS. */
     private enum ScriptRules { STRICT, WEAK, OPEN }
 
+    private static boolean anyOrigin(String source) {
+        return ANY_ORIGIN.matcher(source).matches();
+    }
+
     private static ScriptRules scriptRules(Map<String, List<String>> d) {
         List<String> v = d.getOrDefault("script-src", d.get("default-src"));
         if (v == null) {
@@ -186,7 +191,7 @@ public final class HeaderAnalyzer {
         }
         // Os browsers ignoram 'unsafe-inline' ao lado de um nonce ou hash, e os endereços ao lado de 'strict-dynamic'
         boolean nonceOrHash = v.stream().anyMatch(s -> s.startsWith("'nonce-") || s.startsWith("'sha"));
-        if (!v.contains("'strict-dynamic'") && v.stream().anyMatch(ANY_ORIGIN::contains)) {
+        if (!v.contains("'strict-dynamic'") && v.stream().anyMatch(HeaderAnalyzer::anyOrigin)) {
             return ScriptRules.OPEN;
         }
         return v.contains("'unsafe-eval'") || (v.contains("'unsafe-inline'") && !nonceOrHash)
@@ -202,7 +207,7 @@ public final class HeaderAnalyzer {
         boolean blocked = ancestors.isEmpty()
                 ? frameOptions.stream().allMatch(v -> v.equals("deny") || v.equals("sameorigin"))
                 : ancestors.stream().anyMatch(list -> list.stream()
-                        .noneMatch(v -> v.equals("*") || v.equals("http:") || v.equals("https:")));
+                        .noneMatch(HeaderAnalyzer::anyOrigin));
         if (blocked) {
             ok.add("Proteção contra clickjacking");
         } else {

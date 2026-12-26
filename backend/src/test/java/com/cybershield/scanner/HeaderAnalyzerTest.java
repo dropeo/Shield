@@ -189,4 +189,18 @@ class HeaderAnalyzerTest {
         assertEquals("A", ScannerService.grade(95));
         assertEquals("F", ScannerService.grade(20));
     }
+
+    @Test
+    void wildcardHostWithSchemeOrPortStillMeansAnySite() {
+        for (String any : List.of("https://*", "http://*", "*:443", "https://*:*")) {
+            assertTrue(has(csp("script-src " + any), "não limita os scripts", FindingSeverity.MEDIUM), any);
+            assertTrue(has(csp("frame-ancestors " + any), "clickjacking", FindingSeverity.MEDIUM), any);
+        }
+        assertFalse(has(csp("script-src https://*.exemplo.test"), "não limita os scripts", FindingSeverity.MEDIUM));
+        assertFalse(has(csp("frame-ancestors https://*.exemplo.test"), "clickjacking", FindingSeverity.MEDIUM));
+    }
+
+    private static Analysis csp(String value) {
+        return HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), headers(Map.of("content-security-policy", List.of(value))));
+    }
 }
