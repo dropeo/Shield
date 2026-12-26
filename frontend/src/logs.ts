@@ -19,10 +19,21 @@ const RULES: { kind: string; severity: Severity; test: (path: string, ua: string
 ];
 
 // Piece by piece: with decodeURIComponent on the whole path, one invalid %zz left the rest unread and hid the attack
-const decode = (path: string) =>
+const decodeOnce = (path: string) =>
   path.replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
     try { return decodeURIComponent(run); } catch { return run.replace(/%(..)/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))); }
   });
+
+// Attackers encode twice (%252e%252e%252f) to get past filters that decode once
+function decode(path: string): string {
+  let out = path;
+  for (let i = 0; i < 3; i++) {
+    const next = decodeOnce(out);
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
 
 export function analyze(text: string) {
   const findings = new Map<string, LogFinding & { why: [string, string] }>();

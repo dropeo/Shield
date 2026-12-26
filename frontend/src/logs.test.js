@@ -37,3 +37,9 @@ test("an invalid escape in the path does not hide the attack", () => {
   assert.deepEqual(kinds("/p?x=%zz&id=1%27%20or%20%271%27=%271"), ["Injeção de SQL"]);
   assert.deepEqual(kinds("/p?x=%ff&q=%3Cimg%20src=x%20%6Fnerror=alert(1)%3E"), ["XSS"]);
 });
+
+test("an attack encoded twice is still recognised", () => {
+  assert.deepEqual(kinds("/download?file=%252e%252e%252f%252e%252e%252fsecret"), ["Path traversal"]);
+  assert.deepEqual(kinds("/busca?q=%253Cscript%253Ealert(1)"), ["XSS"]);
+  assert.deepEqual(kinds("/desconto?valor=100%2525"), []);
+});
