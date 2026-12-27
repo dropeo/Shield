@@ -45,8 +45,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     load();
-    const id = setInterval(load, 3000); // atualiza sozinho de 3 em 3 segundos
-    return () => clearInterval(id);
+    // Atualiza sozinho de 3 em 3 segundos; com o separador escondido para, e volta a ler assim que reaparece
+    const refresh = () => { if (!document.hidden) load(); };
+    const id = setInterval(refresh, 3000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [load]);
 
   async function handleResolve(id: number) {
