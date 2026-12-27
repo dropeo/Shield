@@ -1,0 +1,21 @@
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { locale, tr } from "../i18n";
+import { Summary } from "../api";
+
+export default function HourlyChart({ hourly }: { hourly: Summary["hourly"] }) {
+  const data = hourly.map((h) => ({
+    hora: new Date(h.hour).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }),
+    eventos: h.count,
+  }));
+  return (
+    <ResponsiveContainer>
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} stroke="#1f2e48" />
+        <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} />
+        <YAxis allowDecimals={false} stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} />
+        <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 6 }} />
+        <Bar dataKey="eventos" name={tr("eventos", "events")} fill="#c4a36a" radius={[2, 2, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}

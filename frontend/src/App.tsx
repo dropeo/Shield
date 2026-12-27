@@ -25,7 +25,7 @@ export default function App() {
   // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
   useEffect(() => {
     if (session) return;
-    const id = setTimeout(() => { loadDashboard().catch(() => {}); }, 1500);
+    const id = setTimeout(() => { Promise.all([loadDashboard(), import("./components/HourlyChart")]).catch(() => {}); }, 1500);
     return () => clearTimeout(id);
   }, [session]);
 

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { locale, td, tr } from "../i18n";
 import { Alert, SecurityEvent, Severity, Summary, getAlerts, getEvents, getSummary, resolveAlert } from "../api";
+
+// A biblioteca de gráficos é a maior parte do download: os números e os alertas não esperam por ela
+const HourlyChart = lazy(() => import("./HourlyChart"));
 
 const SEVERITY_LABEL: Record<Severity, [string, string]> = {
   LOW: ["Baixa", "Low"],
@@ -56,12 +58,6 @@ export default function Dashboard() {
     }
   }
 
-  const chartData =
-    summary?.hourly.map((h) => ({
-      hora: new Date(h.hour).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }),
-      eventos: h.count,
-    })) ?? [];
-
   return (
     <>
       {error && <p className="error">{error}</p>}
@@ -88,15 +84,9 @@ export default function Dashboard() {
       <section className="card">
         <h2>{tr("Atividade por hora (últimas 24h)", "Activity per hour (last 24h)")}</h2>
         <div className="chart-box">
-          <ResponsiveContainer>
-            <BarChart data={chartData}>
-              <CartesianGrid vertical={false} stroke="#1f2e48" />
-              <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} />
-              <YAxis allowDecimals={false} stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} />
-              <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 6 }} />
-              <Bar dataKey="eventos" name={tr("eventos", "events")} fill="#c4a36a" radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <Suspense fallback={null}>
+            <HourlyChart hourly={summary?.hourly ?? []} />
+          </Suspense>
         </div>
       </section>
 
