@@ -108,7 +108,7 @@ export default function Scanner() {
                 <p className="error">{result.tls.error}</p>
               ) : (
                 <p>
-                  {tr("Protocolo", "Protocol")} <strong>{result.tls.protocol}</strong> · {tr("emitido por", "issued by")} <strong>{result.tls.issuer}</strong> ·
+                  {tr("Protocolo", "Protocol")} <strong>{result.tls.protocol}</strong> · {tr("emitido por", "issued by")} <strong>{result.tls.issuer}</strong> ·{" "}
                   {tr("expira em", "expires in")} <strong>{result.tls.daysLeft} {tr("dias", "days")}</strong>{" "}
                   ({result.tls.expiresAt && new Date(result.tls.expiresAt).toLocaleDateString(locale())})
                 </p>
