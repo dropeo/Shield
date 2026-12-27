@@ -12,15 +12,20 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const card = useRef<HTMLFormElement>(null);
   useEffect(() => (card.current ? tilt(card.current, 8) : undefined), []);
 
   async function signIn(user: string, pass: string) {
+    if (busy) return; // um duplo clique contava duas falhas para o bloqueio da conta
+    setBusy(true);
     setError(null);
     try {
       onLogin(await login(user, pass));
     } catch (err) {
       setError(td((err as Error).message));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -46,7 +51,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" className="primary">{tr("Entrar", "Sign in")}</button>
+        <button type="submit" className="primary" disabled={busy}>{tr("Entrar", "Sign in")}</button>
         {error && <p role="alert" className="error">{error}</p>}
         {DEMO && (
           <p className="muted">
