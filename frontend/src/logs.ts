@@ -11,7 +11,7 @@ const RULES: { kind: string; severity: Severity; test: (path: string, ua: string
   { kind: "Injeção de SQL", severity: "HIGH", why: ["tenta alterar a consulta ao banco de dados", "tries to change the database query"],
     test: (p) => /(union(\s|\+|%20)+select|'\s*or\s*'?1'?\s*=\s*'?1|'\s*(--|;|\|\||(or|and)\s+\S+\s*(=|<|>|like\b))|sleep\(|information_schema|;\s*drop\s)/i.test(p) },
   { kind: "XSS", severity: "HIGH", why: ["tenta injetar JavaScript na página", "tries to inject JavaScript into the page"],
-    test: (p) => /(<script|%3cscript|javascript:|onerror=|%3csvg)/i.test(p) },
+    test: (p) => /((<|%3c)(script|svg|iframe)\b|javascript:|onerror\s*=|[\s"'\/]on(load|click|focus|toggle|mouse\w+|pointer\w+|animation\w+)\s*=)/i.test(p) },
   { kind: "Path traversal", severity: "HIGH", why: ["tenta ler arquivos fora da pasta pública", "tries to read files outside the public folder"],
     test: (p) => /(\.\.\/|\.\.%2f|%2e%2e|\/etc\/passwd|win\.ini)/i.test(p) },
   { kind: "Arquivo sensível", severity: "MEDIUM", why: ["procura segredos ou painéis expostos", "looks for exposed secrets or admin panels"],
