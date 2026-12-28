@@ -37,6 +37,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
     const buf = new Uint8Array(await file.arrayBuffer());
     if (buf.slice(0, 4096).includes(0)) return setError(tr("O arquivo parece binário, não é um log de texto.", "The file looks binary, not a text log."));
     setText(new TextDecoder().decode(buf));
+    setSent(null); // another log: its findings were not sent yet, and the button has to come back
   }
 
   async function send() {
