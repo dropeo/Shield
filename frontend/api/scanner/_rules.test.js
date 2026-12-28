@@ -52,6 +52,11 @@ test("a referrer policy that leaks full URLs is reported", () => {
   assert.ok(!titles(check({ "referrer-policy": "unsafe-url, no-referrer" })).some((t) => t.includes("Referrer-Policy")));
 });
 
+test("a referrer policy that browsers do not know is skipped", () => {
+  assert.ok(titles(check({ "referrer-policy": "strict-origin-cross-origin" })).includes("Missing Referrer-Policy"));
+  assert.ok(titles(check({ "referrer-policy": "unsafe-url, typo" })).includes("Permissive Referrer-Policy"));
+});
+
 test("the certificate check accepts names and IP addresses", () => {
   assert.deepEqual(tlsTarget("example.com"), { host: "example.com", servername: "example.com" });
   assert.deepEqual(tlsTarget("[2606:4700:4700::1111]"), { host: "2606:4700:4700::1111", servername: "" });

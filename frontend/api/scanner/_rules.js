@@ -3,6 +3,8 @@
 import net from "node:net";
 
 const HSTS_MIN = 15_552_000; // 180 days
+const REFERRER_POLICIES = new Set(["no-referrer", "no-referrer-when-downgrade", "origin", "origin-when-cross-origin", "same-origin",
+  "strict-origin", "strict-origin-when-cross-origin", "unsafe-url"]);
 
 // Internal and reserved ranges. BlockList compares addresses, not text, so an IPv4 address written
 // as IPv6 is caught however it is spelled (::ffff:127.0.0.1 and ::ffff:7f00:1 are the same address).
@@ -91,8 +93,8 @@ export function analyze(https, h, cookies, tlsI, L) {
   // A proxy can repeat the header ("nosniff, nosniff"); browsers read the first value
   if ((get("x-content-type-options") || "").split(",")[0].trim().toLowerCase() === "nosniff") ok.push("X-Content-Type-Options: nosniff");
   else F(L("Cabeçalhos", "Headers"), "LOW", L("X-Content-Type-Options em falta", "Missing X-Content-Type-Options"), L("Sem 'nosniff', alguns browsers tentam adivinhar o tipo de ficheiro, o que pode transformar uploads em scripts executáveis.", "Without 'nosniff', some browsers guess the file type, which can turn uploads into executable scripts."), L("Adicionar o cabeçalho X-Content-Type-Options: nosniff.", "Add the header X-Content-Type-Options: nosniff."));
-  // With a list, browsers use the last policy
-  const referrer = (get("referrer-policy") || "").split(",").at(-1).trim().toLowerCase();
+  // With a list, browsers use the last policy they know and skip the rest; a misspelt one protects nothing
+  const referrer = (get("referrer-policy") || "").toLowerCase().split(",").map((v) => v.trim()).filter((v) => REFERRER_POLICIES.has(v)).at(-1) ?? "";
   if (["unsafe-url", "no-referrer-when-downgrade"].includes(referrer)) F(L("Privacidade", "Privacy"), "LOW", L("Referrer-Policy permissiva", "Permissive Referrer-Policy"), L(`'${referrer}' envia o URL completo (com parâmetros) a sites externos.`, `'${referrer}' sends the full URL (with parameters) to external sites.`), L("Usar strict-origin-when-cross-origin (ou mais restritivo).", "Use strict-origin-when-cross-origin (or stricter)."));
   else if (referrer) ok.push(L("Referrer-Policy definido", "Referrer-Policy set"));
   else F(L("Privacidade", "Privacy"), "LOW", L("Referrer-Policy em falta", "Missing Referrer-Policy"), L("Sem esta política, o browser pode enviar o URL completo (com parâmetros) a sites externos.", "Without this policy, the browser may send the full URL (with parameters) to external sites."), L("Adicionar Referrer-Policy: strict-origin-when-cross-origin (ou mais restritivo).", "Add Referrer-Policy: strict-origin-when-cross-origin (or stricter)."));

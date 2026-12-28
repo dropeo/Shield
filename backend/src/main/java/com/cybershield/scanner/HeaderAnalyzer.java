@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,6 +27,8 @@ public final class HeaderAnalyzer {
     private static final Pattern HAS_DIGIT = Pattern.compile("\\d");
     // Fontes que servem para qualquer site: *, só o esquema, ou o esquema com qualquer host (https://*, *:443)
     private static final Pattern ANY_ORIGIN = Pattern.compile("https?:|data:|(https?://)?\\*(:(\\d+|\\*))?");
+    private static final Set<String> REFERRER_POLICIES = Set.of("no-referrer", "no-referrer-when-downgrade", "origin",
+            "origin-when-cross-origin", "same-origin", "strict-origin", "strict-origin-when-cross-origin", "unsafe-url");
     private static final long HSTS_MIN_SECONDS = 15_552_000L; // 180 dias
 
     private HeaderAnalyzer() {}
@@ -55,9 +58,11 @@ public final class HeaderAnalyzer {
                     "Adicionar o cabeçalho X-Content-Type-Options: nosniff."));
         }
 
-        // Numa lista, os browsers usam a última política
+        // Numa lista, os browsers usam a última política que conhecem; um nome mal escrito não protege nada
         String referrer = first(h, "referrer-policy")
-                .map(v -> v.substring(v.lastIndexOf(',') + 1).trim().toLowerCase(Locale.ROOT)).orElse("");
+                .flatMap(v -> Arrays.stream(v.toLowerCase(Locale.ROOT).split(","))
+                        .map(String::trim).filter(REFERRER_POLICIES::contains).reduce((a, b) -> b))
+                .orElse("");
         if (referrer.equals("unsafe-url") || referrer.equals("no-referrer-when-downgrade")) {
             f.add(new Finding("Privacidade", LOW, "Referrer-Policy permissiva",
                     "'" + referrer + "' envia o URL completo (com parâmetros) a sites externos.",

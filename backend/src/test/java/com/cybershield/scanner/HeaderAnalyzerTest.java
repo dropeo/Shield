@@ -106,6 +106,15 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void referrerPolicyThatBrowsersDoNotKnowIsSkipped() {
+        URI uri = URI.create("https://exemplo.test");
+        HttpHeaders typo = headers(Map.of("referrer-policy", List.of("strict-origin-cross-origin")));
+        assertTrue(has(HeaderAnalyzer.analyze(uri, typo), "Referrer-Policy em falta", FindingSeverity.LOW));
+        HttpHeaders list = headers(Map.of("referrer-policy", List.of("unsafe-url, typo")));
+        assertTrue(has(HeaderAnalyzer.analyze(uri, list), "Referrer-Policy permissiva", FindingSeverity.LOW));
+    }
+
+    @Test
     void shortHstsIsFlagged() {
         HttpHeaders h = headers(Map.of("strict-transport-security", List.of("max-age=300")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "HSTS com validade curta", FindingSeverity.LOW));
