@@ -55,3 +55,8 @@ test("XSS without a script tag is recognised, and words that begin with 'on' are
     assert.deepEqual(kinds(`/busca?q=${q}`), ["XSS"], q);
   assert.deepEqual(kinds("/lojas?online=1", "/busca?q=promo+online=sim", "/p?onload=1"), []);
 });
+
+test("a backup is a sensitive file also when compressed or followed by a query", () => {
+  for (const p of ["/db.sql", "/backup/db-2026-12.sql.gz", "/dump.sql?v=2", "/config.bak.zip"]) assert.deepEqual(kinds(p), ["Arquivo sensível"], p);
+  assert.deepEqual(kinds("/artigos/backup.sql.html", "/fotos.zip"), []);
+});

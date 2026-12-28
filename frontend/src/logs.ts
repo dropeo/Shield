@@ -15,7 +15,7 @@ const RULES: { kind: string; severity: Severity; test: (path: string, ua: string
   { kind: "Path traversal", severity: "HIGH", why: ["tenta ler arquivos fora da pasta pública", "tries to read files outside the public folder"],
     test: (p) => /(\.\.\/|\.\.%2f|%2e%2e|\/etc\/passwd|win\.ini)/i.test(p) },
   { kind: "Arquivo sensível", severity: "MEDIUM", why: ["procura segredos ou painéis expostos", "looks for exposed secrets or admin panels"],
-    test: (p) => /(\/\.env|\/\.git|wp-admin|wp-login|phpmyadmin|\/config\.php|\.bak$|\.sql$)/i.test(p) },
+    test: (p) => /(\/\.env|\/\.git|wp-admin|wp-login|phpmyadmin|\/config\.php|\.(bak|sql)(\.(gz|bz2|xz|zip|7z))?(\?|$))/i.test(p) },
   { kind: "Scanner automático", severity: "MEDIUM", why: ["ferramenta conhecida de varredura de vulnerabilidades", "known vulnerability scanning tool"],
     test: (_, ua) => /(sqlmap|nikto|nmap|masscan|zgrab|gobuster|dirbuster|wpscan|nuclei)/i.test(ua) },
 ];
