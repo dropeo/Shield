@@ -152,8 +152,11 @@ const BUILDERS: Record<string, () => Omit<AttackRun, "id" | "scenario" | "title"
   "suspicious-access": suspiciousAccess, "admin-activity": adminActivity,
 };
 
+// randomUUID only exists on HTTPS and localhost: over plain HTTP on the local network it stopped every simulation
+const runId = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
 export function newRun(scenario: string, title: string): AttackRun {
-  return { id: crypto.randomUUID(), scenario, title, startedAt: new Date().toISOString(), ...BUILDERS[scenario]() };
+  return { id: runId(), scenario, title, startedAt: new Date().toISOString(), ...BUILDERS[scenario]() };
 }
 
 const KEY = "cybershield.history";
