@@ -55,6 +55,11 @@ export default function Scanner() {
         </p>
         <form className="scan-form" onSubmit={handleSubmit}>
           <input
+            name="url"
+            inputMode="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-label={tr("Endereço do site", "Site address")}
             placeholder={tr("exemplo.pt ou https://exemplo.pt", "example.com or https://example.com")}
             value={url}
             onChange={(e) => setUrl(e.target.value)}

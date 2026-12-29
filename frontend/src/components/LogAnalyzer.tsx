@@ -71,7 +71,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
           <button onClick={() => { setText(SAMPLE); setSent(null); }}>{tr("Carregar log de exemplo", "Load sample log")}</button>
           {text && <button className="ghost" onClick={() => { setText(""); setSent(null); }}>{tr("Limpar", "Clear")}</button>}
         </div>
-        <textarea className="logbox" rows={8} value={text} spellCheck={false} placeholder='203.0.113.10 - - [05/Dec/2026:10:01:02 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0"' onChange={(e) => { setText(e.target.value); setSent(null); }} />
+        <textarea className="logbox" aria-label={tr("Log de acesso", "Access log")} rows={8} value={text} spellCheck={false} placeholder='203.0.113.10 - - [05/Dec/2026:10:01:02 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0"' onChange={(e) => { setText(e.target.value); setSent(null); }} />
         {error && <p className="error">{error}</p>}
       </section>
 

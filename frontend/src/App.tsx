@@ -52,16 +52,16 @@ export default function App() {
       <header className="topbar">
         <div className="brand"><Icon name="shield" size={22} /> CyberShield</div>
         <nav>
-          <button className={tab === "dashboard" ? "tab active" : "tab"} onClick={() => setTab("dashboard")}>
+          <button className={tab === "dashboard" ? "tab active" : "tab"} aria-current={tab === "dashboard" ? "page" : undefined} onClick={() => setTab("dashboard")}>
             Dashboard
           </button>
-          <button className={tab === "logs" ? "tab active" : "tab"} onClick={() => setTab("logs")}>
+          <button className={tab === "logs" ? "tab active" : "tab"} aria-current={tab === "logs" ? "page" : undefined} onClick={() => setTab("logs")}>
             Logs
           </button>
-          <button className={tab === "scanner" ? "tab active" : "tab"} onClick={() => setTab("scanner")}>
+          <button className={tab === "scanner" ? "tab active" : "tab"} aria-current={tab === "scanner" ? "page" : undefined} onClick={() => setTab("scanner")}>
             Scanner
           </button>
-          <button className={tab === "simulator" ? "tab active" : "tab"} onClick={() => setTab("simulator")}>
+          <button className={tab === "simulator" ? "tab active" : "tab"} aria-current={tab === "simulator" ? "page" : undefined} onClick={() => setTab("simulator")}>
             {tr("Simulador", "Simulator")}
           </button>
         </nav>
