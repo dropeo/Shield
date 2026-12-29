@@ -74,7 +74,7 @@ export default function Dashboard() {
 
   return (
     <>
-      {error && <p className="error">{error}</p>}
+      {error && <p role="alert" className="error">{error}</p>}
 
       <section className="kpis">
         <div className="card kpi">

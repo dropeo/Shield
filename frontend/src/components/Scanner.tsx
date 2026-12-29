@@ -76,7 +76,7 @@ export default function Scanner() {
           {tr("Para treinar legalmente:", "To practise legally:")} <code>https://badssl.com</code> ({tr("ex.:", "e.g.")} <code>https://expired.badssl.com</code>),{" "}
           <code>https://example.com</code> {tr("ou sites teus.", "or your own sites.")}
         </p>
-        {error && <p className="error">{error}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
       </section>
 
       {result && (

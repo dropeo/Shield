@@ -122,7 +122,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
         ))}
       </section>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p role="alert" className="error">{error}</p>}
 
       {run && (
         <section className="card" ref={liveRef}>
