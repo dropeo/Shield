@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { locale, td, tr } from "../i18n";
 import { Alert, SecurityEvent, Severity, Summary, getAlerts, getEvents, getSummary, resolveAlert } from "../api";
 
@@ -31,22 +31,30 @@ export default function Dashboard() {
   const [events, setEvents] = useState<SecurityEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const latest = useRef(0);
+  const pending = useRef(0);
   const load = useCallback(async () => {
+    const run = ++latest.current;
+    pending.current++;
     try {
       const [s, a, e] = await Promise.all([getSummary(), getAlerts(), getEvents()]);
+      if (run !== latest.current) return; // uma resposta lenta não pode substituir outra mais recente
       setSummary(s);
       setAlerts(a);
       setEvents(e);
       setError(null);
     } catch (err) {
-      setError(td((err as Error).message));
+      if (run === latest.current) setError(td((err as Error).message));
+    } finally {
+      pending.current--;
     }
   }, []);
 
   useEffect(() => {
     load();
     // Atualiza sozinho de 3 em 3 segundos; com o separador escondido para, e volta a ler assim que reaparece
-    const refresh = () => { if (!document.hidden) load(); };
+    // Com o servidor lento, espera pela resposta em vez de juntar mais três pedidos a cada 3 segundos
+    const refresh = () => { if (!document.hidden && !pending.current) load(); };
     const id = setInterval(refresh, 3000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
