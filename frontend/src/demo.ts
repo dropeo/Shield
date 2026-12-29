@@ -108,10 +108,11 @@ function ingest(db: Db, body: Record<string, unknown>) {
 
 function summary(db: Db) {
   const start = Math.floor(Date.now() / 3_600_000) * 3_600_000 - 23 * 3_600_000;
-  const hourly = Array.from({ length: 24 }, (_, i) => {
-    const h = start + i * 3_600_000;
-    return { hour: iso(h), count: db.events.filter((e) => { const t = Date.parse(e.occurredAt); return t >= h && t < h + 3_600_000; }).length };
-  });
+  const hourly = Array.from({ length: 24 }, (_, i) => ({ hour: iso(start + i * 3_600_000), count: 0 }));
+  for (const e of db.events) {
+    const slot = hourly[Math.floor((Date.parse(e.occurredAt) - start) / 3_600_000)];
+    if (slot) slot.count++;
+  }
   const open = (s: Severity) => db.alerts.filter((a) => a.severity === s && a.status === "OPEN").length;
   return { totalEvents: db.events.length, openCriticalAlerts: open("CRITICAL"), openMediumAlerts: open("MEDIUM"), resolvedIncidents: db.alerts.filter((a) => a.status === "RESOLVED").length, hourly };
 }
