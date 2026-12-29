@@ -89,20 +89,22 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
           {result.list.length === 0 ? (
             <p>{tr("Nenhum padrão de ataque encontrado.", "No attack patterns found.")}</p>
           ) : (
-            <table>
-              <thead><tr><th>{tr("Severidade", "Severity")}</th><th>{tr("Tipo", "Type")}</th><th>IP</th><th>{tr("Ocorrências", "Hits")}</th><th>{tr("Exemplo", "Example")}</th></tr></thead>
-              <tbody>
-                {result.list.map((f) => (
-                  <tr key={f.kind + f.ip}>
-                    <td><span className={`badge sev-${f.severity.toLowerCase()}`}>{tr(...LABEL[f.severity])}</span></td>
-                    <td><strong>{td(f.kind)}</strong><div className="muted small-text">{tr(...f.why)}</div></td>
-                    <td className="ip">{f.ip}</td>
-                    <td>{f.count}</td>
-                    <td><code className="sample">{td(f.sample)}</code></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>{tr("Severidade", "Severity")}</th><th>{tr("Tipo", "Type")}</th><th>IP</th><th>{tr("Ocorrências", "Hits")}</th><th>{tr("Exemplo", "Example")}</th></tr></thead>
+                <tbody>
+                  {result.list.map((f) => (
+                    <tr key={f.kind + f.ip}>
+                      <td><span className={`badge sev-${f.severity.toLowerCase()}`}>{tr(...LABEL[f.severity])}</span></td>
+                      <td><strong>{td(f.kind)}</strong><div className="muted small-text">{tr(...f.why)}</div></td>
+                      <td className="ip">{f.ip}</td>
+                      <td>{f.count}</td>
+                      <td><code className="sample">{td(f.sample)}</code></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {DEMO && result.list.length > 0 && (
             <div className="row mt">
