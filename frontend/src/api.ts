@@ -88,8 +88,26 @@ async function errorMessage(res: Response): Promise<string> {
   return `${getLang() === "pt" ? "Erro" : "Error"} ${res.status}`;
 }
 
+// O scanner espera até 8 s por cada URL; 20 s dá margem e evita pedidos pendurados para sempre
+const REQUEST_TIMEOUT_MS = 20_000;
+
+/** Um pedido com tempo limite. As falhas de rede do browser ("Failed to fetch") saem com um texto que se percebe. */
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await http(path, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), ...init });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error(getLang() === "pt" ? "O servidor demorou demasiado a responder" : "The server took too long to respond");
+    }
+    if (e instanceof TypeError) {
+      throw new Error(getLang() === "pt" ? "Não foi possível contactar o servidor" : "Could not reach the server");
+    }
+    throw e;
+  }
+}
+
 export async function login(username: string, password: string): Promise<LoginResponse> {
-  const res = await http("/api/auth/login", {
+  const res = await send("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -102,27 +120,15 @@ export async function login(username: string, password: string): Promise<LoginRe
   return res.json();
 }
 
-// O scanner espera até 8 s por cada URL; 20 s dá margem e evita pedidos pendurados para sempre
-const REQUEST_TIMEOUT_MS = 20_000;
-
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = loadSession();
-  let res: Response;
-  try {
-    res = await http(path, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
-      },
-    });
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "TimeoutError") {
-      throw new Error(getLang() === "pt" ? "O servidor demorou demasiado a responder" : "The server took too long to respond");
-    }
-    throw e;
-  }
+  const res = await send(path, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+    },
+  });
   if (res.status === 401) {
     saveSession(null);
     window.location.reload();
