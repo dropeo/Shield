@@ -157,5 +157,13 @@ export function newRun(scenario: string, title: string): AttackRun {
 }
 
 const KEY = "cybershield.history";
-export const loadHistory = (): AttackRun[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
+/** A damaged value in storage is an empty history, never a page that does not open. */
+export const loadHistory = (): AttackRun[] => {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((r) => r && Array.isArray(r.lines)) : [];
+  } catch {
+    return [];
+  }
+};
 export const saveHistory = (runs: AttackRun[]) => write("localStorage", KEY, JSON.stringify(runs.slice(0, 300)));
