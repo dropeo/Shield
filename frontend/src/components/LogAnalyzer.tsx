@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { locale, td, tr } from "../i18n";
 import { DEMO, Severity, ingestFindings } from "../api";
 import { analyze, MAX_LINES } from "../logs";
@@ -27,7 +27,9 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const result = useMemo(() => (text.trim() ? analyze(text) : null), [text]);
+  // Adiada: com um log grande, cada tecla esperava pela análise completa antes de aparecer
+  const analysed = useDeferredValue(text);
+  const result = useMemo(() => (analysed.trim() ? analyze(analysed) : null), [analysed]);
 
   async function readFile(file?: File) {
     setError(null);
@@ -104,7 +106,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
           )}
           {DEMO && result.list.length > 0 && (
             <div className="row mt">
-              {sent ? <><span>{sent}</span><button className="primary" onClick={onSent}>{tr("Ver no dashboard", "See on the dashboard")}</button></> : <button className="primary" onClick={send} disabled={sending}>{tr("Enviar achados para o dashboard", "Send findings to the dashboard")}</button>}
+              {sent ? <><span>{sent}</span><button className="primary" onClick={onSent}>{tr("Ver no dashboard", "See on the dashboard")}</button></> : <button className="primary" onClick={send} disabled={sending || analysed !== text}>{tr("Enviar achados para o dashboard", "Send findings to the dashboard")}</button>}
             </div>
           )}
         </section>
