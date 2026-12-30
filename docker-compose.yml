@@ -20,7 +20,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/cybershield
       DB_USER: cybershield
       DB_PASSWORD: cybershield
-      JWT_SECRET: dev-only-secret-change-me-please-32chars-min
+      JWT_SECRET: ${JWT_SECRET:-}   # vazio = chave aleatória a cada arranque
     depends_on:
       db:
         condition: service_healthy

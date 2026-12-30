@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Date;
 import java.util.Optional;
 
@@ -19,7 +20,7 @@ import java.util.Optional;
 public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
-    // Valor por omissão do application.yml: serve para desenvolvimento, nunca para produção
+    // Valor por omissão das versões anteriores: está no repositório público, por isso nunca assina tokens
     static final String DEV_SECRET = "dev-only-secret-change-me-please-32chars-min";
 
     private final SecretKey key;
@@ -29,12 +30,20 @@ public class JwtService {
 
     public JwtService(@Value("${app.jwt.secret}") String secret,
                       @Value("${app.jwt.expiration-ms}") long expirationMs) {
-        if (DEV_SECRET.equals(secret)) {
-            log.warn("JWT_SECRET não definido: a usar o segredo de desenvolvimento. Defina JWT_SECRET em produção.");
-        }
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(keyBytes(secret));
         this.expirationMs = expirationMs;
         this.parser = Jwts.parser().verifyWith(key).build();
+    }
+
+    /** Sem segredo próprio, usa uma chave aleatória: com uma conhecida, qualquer pessoa criava um token de admin. */
+    private static byte[] keyBytes(String secret) {
+        if (secret == null || secret.isBlank() || DEV_SECRET.equals(secret)) {
+            log.warn("JWT_SECRET não definido: a usar uma chave aleatória. As sessões terminam a cada reinício.");
+            byte[] random = new byte[64];
+            new SecureRandom().nextBytes(random);
+            return random;
+        }
+        return secret.getBytes(StandardCharsets.UTF_8);
     }
 
     public String generateToken(String username, Role role) {

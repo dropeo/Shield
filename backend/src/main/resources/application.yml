@@ -15,8 +15,8 @@ server:
 
 app:
   jwt:
-    # mínimo 32 caracteres. Mudar em qualquer ambiente real!
-    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32chars-min}
+    # Mínimo 32 caracteres. Vazio = chave aleatória a cada arranque (as sessões terminam ao reiniciar)
+    secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}
   seed:
     admin-password: ${SEED_ADMIN_PASSWORD:admin123}

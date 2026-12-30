@@ -31,6 +31,19 @@ class JwtServiceTest {
     }
 
     @Test
+    void publicOrMissingSecretIsReplacedByARandomKey() {
+        String forged = io.jsonwebtoken.Jwts.builder().subject("admin")
+                .signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                        JwtService.DEV_SECRET.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                .compact();
+        for (String secret : new String[] {"", JwtService.DEV_SECRET}) {
+            JwtService service = new JwtService(secret, 60_000);
+            assertTrue(service.extractUsername(forged).isEmpty());
+            assertEquals("admin", service.extractUsername(service.generateToken("admin", Role.ADMIN)).orElseThrow());
+        }
+    }
+
+    @Test
     void tokenSignedWithOtherKeyIsRejected() {
         JwtService a = new JwtService(SECRET, 60_000);
         JwtService b = new JwtService("another-secret-with-32-characters-min!!", 60_000);
