@@ -66,4 +66,21 @@ class AuthServiceTest {
         assertThrows(BadCredentialsException.class,
                 () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.10"));
     }
+
+    @Test
+    void attemptsThatArriveWhileOthersAreBeingCheckedAlsoCount() {
+        int[] checked = {0};
+        // cada verificação faz entrar outra tentativa antes de terminar, como num ataque em paralelo
+        when(authenticationManager.authenticate(any())).thenAnswer(inv -> {
+            if (++checked[0] < 20) {
+                assertThrows(RuntimeException.class,
+                        () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.11"));
+            }
+            throw new BadCredentialsException("bad");
+        });
+
+        assertThrows(BadCredentialsException.class,
+                () -> authService.login(new LoginRequest("admin", "wrong"), "10.0.0.11"));
+        assertEquals(AuthService.MAX_FAILURES, checked[0]);
+    }
 }

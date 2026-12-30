@@ -38,9 +38,13 @@ public class AuthService {
     public LoginResponse login(LoginRequest request, String clientIp) {
         String key = clientIp + "|" + request.username();
         Instant now = Instant.now();
-        Failures f = failures.get(key);
-        if (f != null && f.last().plus(LOCK).isBefore(now)) { failures.remove(key); f = null; }
-        if (f != null && f.count() >= MAX_FAILURES) {
+        // Conta a tentativa antes de verificar a senha: contada depois, muitos pedidos em paralelo passavam todos o limite
+        Failures f = failures.compute(key, (k, old) -> {
+            if (old == null || old.last().plus(LOCK).isBefore(now)) return new Failures(1, now);
+            // já bloqueado: insistir não prolonga o bloqueio
+            return old.count() >= MAX_FAILURES ? new Failures(MAX_FAILURES + 1, old.last()) : new Failures(old.count() + 1, now);
+        });
+        if (f.count() > MAX_FAILURES) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Demasiadas tentativas. Tente mais tarde.");
         }
         try {
@@ -48,7 +52,6 @@ public class AuthService {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         } catch (AuthenticationException e) {
-            failures.merge(key, new Failures(1, now), (a, b) -> new Failures(a.count() + 1, now));
             if (failures.size() > 10_000) failures.values().removeIf(x -> x.last().plus(LOCK).isBefore(now));
             throw e;
         }
