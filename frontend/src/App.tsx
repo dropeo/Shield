@@ -14,6 +14,12 @@ const Scanner = lazy(() => import("./components/Scanner"));
 const LogAnalyzer = lazy(() => import("./components/LogAnalyzer"));
 
 type Tab = "dashboard" | "logs" | "scanner" | "simulator";
+const TABS: { id: Tab; label: [string, string] }[] = [
+  { id: "dashboard", label: ["Dashboard", "Dashboard"] },
+  { id: "logs", label: ["Logs", "Logs"] },
+  { id: "scanner", label: ["Scanner", "Scanner"] },
+  { id: "simulator", label: ["Simulador", "Simulator"] },
+];
 
 export default function App() {
   const lang = useLang();
@@ -51,19 +57,12 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand"><Icon name="shield" size={22} /> CyberShield</div>
-        <nav>
-          <button className={tab === "dashboard" ? "tab active" : "tab"} aria-current={tab === "dashboard" ? "page" : undefined} onClick={() => setTab("dashboard")}>
-            Dashboard
-          </button>
-          <button className={tab === "logs" ? "tab active" : "tab"} aria-current={tab === "logs" ? "page" : undefined} onClick={() => setTab("logs")}>
-            Logs
-          </button>
-          <button className={tab === "scanner" ? "tab active" : "tab"} aria-current={tab === "scanner" ? "page" : undefined} onClick={() => setTab("scanner")}>
-            Scanner
-          </button>
-          <button className={tab === "simulator" ? "tab active" : "tab"} aria-current={tab === "simulator" ? "page" : undefined} onClick={() => setTab("simulator")}>
-            {tr("Simulador", "Simulator")}
-          </button>
+        <nav aria-label={tr("Principal", "Main")}>
+          {TABS.map((x) => (
+            <button key={x.id} className={tab === x.id ? "tab active" : "tab"} aria-current={tab === x.id ? "page" : undefined} onClick={() => setTab(x.id)}>
+              {tr(...x.label)}
+            </button>
+          ))}
         </nav>
         <div className="user">
           <span className="user-name">{session.username}</span> <span className="badge role">{session.role}</span>
