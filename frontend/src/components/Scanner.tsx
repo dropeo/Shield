@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { CSSProperties, FormEvent, useState } from "react";
 import { Icon } from "./Icon";
 import { locale, tr } from "../i18n";
 import { Finding, FindingSeverity, ScanResult, scanSite } from "../api";
@@ -83,7 +83,7 @@ export default function Scanner() {
       {result && (
         <>
           <section className="card result-head">
-            <div className={`grade ${gradeClass(result.grade)}`}>
+            <div className={`grade ${gradeClass(result.grade)}`} style={{ "--score": result.score } as CSSProperties}>
               <span>{result.grade}</span>
               <small>{result.score}/100</small>
             </div>
