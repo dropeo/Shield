@@ -13,12 +13,12 @@ export default function HourlyChart({ hourly }: { hourly: Summary["hourly"] }) {
   })), [key, lang]);
   return (
     <ResponsiveContainer>
-      <BarChart data={data}>
+      <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
         <CartesianGrid vertical={false} stroke="#1f2e48" />
-        <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} />
+        <XAxis dataKey="hora" stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} minTickGap={16} />
         <YAxis allowDecimals={false} stroke="#8d97a8" fontSize={12} tickLine={false} axisLine={false} />
-        <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 6 }} />
-        <Bar dataKey="eventos" name={tr("eventos", "events")} fill="#c4a36a" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+        <Tooltip cursor={{ fill: "rgba(196,163,106,.08)" }} contentStyle={{ background: "#0f1a2d", border: "1px solid #1f2e48", borderRadius: 10, fontSize: 13 }} labelStyle={{ color: "#8d97a8" }} itemStyle={{ color: "#ece7dc" }} />
+        <Bar dataKey="eventos" name={tr("eventos", "events")} fill="#c4a36a" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );
