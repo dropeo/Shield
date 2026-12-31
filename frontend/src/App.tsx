@@ -21,11 +21,20 @@ const TABS: { id: Tab; label: [string, string] }[] = [
   { id: "simulator", label: ["Simulador", "Simulator"] },
 ];
 
+const tabFromUrl = (): Tab => TABS.find((x) => x.id === window.location.hash.slice(1))?.id ?? "dashboard";
+
 export default function App() {
   const lang = useLang();
   useEffect(() => { document.title = tr("CyberShield · SIEM", "CyberShield · SIEM"); }, [lang]);
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
-  const [tab, setTab] = useState<Tab>("dashboard");
+  // A aba fica no endereço: recarregar mantém-na, e o botão de voltar do browser anda entre abas
+  const [tab, setTabState] = useState<Tab>(tabFromUrl);
+  const setTab = (next: Tab) => { if (next !== tabFromUrl()) window.location.hash = next; setTabState(next); };
+  useEffect(() => {
+    const onHash = () => setTabState(tabFromUrl());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [showGuide, setShowGuide] = useState(!read("localStorage", "shield_guide_seen"));
 
   // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
