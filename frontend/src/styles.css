@@ -70,7 +70,7 @@ th { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .
 .sev-high { color: #ff8a3d; }
 .sev-critical { color: #f0837c; }
 
-.scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .scenario { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .scenario .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--primary); }
 .scenario p { flex: 1; margin: 0; }
