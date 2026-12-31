@@ -161,7 +161,9 @@ td code, li code { word-break: break-all; }
 /* Celular: barra do topo em duas linhas, navegação ocupa a largura toda */
 @media (max-width: 640px) {
   .topbar { flex-wrap: wrap; height: auto; gap: 0 12px; padding: 10px 14px 0; }
-  .topbar .user { margin-left: auto; }
+  .topbar .user { margin-left: auto; font-size: .85rem; }
+  .topbar .user-name, .topbar .badge.role { display: none; }
+  .topbar .user .ghost { padding: 6px 10px; }
   .topbar nav { order: 3; flex: 1 0 100%; height: 44px; overflow-x: auto; }
   .topbar nav .tab { flex: 1; white-space: nowrap; }
   .content { margin: 20px auto; padding: 0 14px; }

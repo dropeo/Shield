@@ -66,7 +66,7 @@ export default function App() {
           </button>
         </nav>
         <div className="user">
-          {session.username} <span className="badge role">{session.role}</span>
+          <span className="user-name">{session.username}</span> <span className="badge role">{session.role}</span>
           <LangSwitch />
           <button className="ghost" onClick={handleLogout}>{tr("Sair", "Sign out")}</button>
         </div>
