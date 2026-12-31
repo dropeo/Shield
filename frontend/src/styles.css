@@ -64,10 +64,11 @@ th { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .
 
 .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; border: 1px solid var(--border); }
 .badge.role { color: var(--muted); }
-.sev-low { color: var(--muted); }
-.sev-medium { color: var(--medium); border-color: var(--medium); }
-.sev-high { color: #ff8a3d; border-color: #ff8a3d; }
-.sev-critical { color: var(--critical); border-color: var(--critical); }
+.badge[class*="sev-"] { font-weight: 600; font-size: .74rem; border-color: transparent; background: color-mix(in srgb, currentColor 14%, transparent); }
+.sev-low { color: #9aa7bd; }
+.sev-medium { color: var(--medium); }
+.sev-high { color: #ff8a3d; }
+.sev-critical { color: #f0837c; }
 
 .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .scenario { display: flex; flex-direction: column; gap: 8px; margin: 0; }
