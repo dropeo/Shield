@@ -181,3 +181,7 @@ td code, li code { word-break: break-all; }
 .login-wrap { position: relative; }
 .login-lang { position: absolute; top: 18px; right: 22px; }
 @media (hover: hover) and (pointer: fine) { .lang-switch button:hover { opacity: 1; background: none; } }
+
+/* A zero is good news: it does not shout in red */
+.kpi.zero { --tone: var(--border); }
+.kpi.zero strong { color: var(--muted); }

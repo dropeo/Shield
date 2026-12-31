@@ -81,11 +81,11 @@ export default function Dashboard() {
           <span className="muted">{tr("Eventos analisados", "Events analysed")}</span>
           <strong>{summary?.totalEvents ?? "–"}</strong>
         </div>
-        <div className="card kpi critical">
+        <div className={`card kpi critical${summary?.openCriticalAlerts === 0 ? " zero" : ""}`}>
           <span className="muted">{tr("Alertas críticos abertos", "Open critical alerts")}</span>
           <strong>{summary?.openCriticalAlerts ?? "–"}</strong>
         </div>
-        <div className="card kpi medium">
+        <div className={`card kpi medium${summary?.openMediumAlerts === 0 ? " zero" : ""}`}>
           <span className="muted">{tr("Alertas médios abertos", "Open medium alerts")}</span>
           <strong>{summary?.openMediumAlerts ?? "–"}</strong>
         </div>
