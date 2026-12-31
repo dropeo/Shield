@@ -76,11 +76,11 @@ export default function App() {
           <div className="card guide">
             <h2>{tr("Como funciona", "How it works")}</h2>
             <ol>
-              <li><b>{tr("Simulador", "Simulator")}</b> — {tr("dispara um ataque (brute force, pico de tráfego, acesso suspeito…).", "launches an attack (brute force, traffic spike, suspicious access…).")}</li>
-              <li><b>Dashboard</b> — {tr("o motor de regras correlaciona os eventos e abre alertas por severidade.", "the rules engine correlates the events and opens alerts by severity.")}</li>
-              <li><b>{tr("Resolver", "Resolve")}</b> — {tr("o analista investiga e encerra o alerta; fica registrado quem e quando.", "the analyst investigates and closes the alert; who and when is recorded.")}</li>
-              <li><b>Logs</b> — {tr("cole o log de acesso do seu servidor e descubra ataques reais (SQLi, XSS, força bruta…).", "paste your server access log and find real attacks (SQLi, XSS, brute force…).")}</li>
-              <li><b>Scanner</b> — {tr("analisa os headers de segurança de qualquer URL pública.", "checks the security headers of any public URL.")}</li>
+              <li><b>{tr("Simulador", "Simulator")}</b><span>{tr("dispara um ataque (brute force, pico de tráfego, acesso suspeito…).", "launches an attack (brute force, traffic spike, suspicious access…).")}</span></li>
+              <li><b>Dashboard</b><span>{tr("o motor de regras correlaciona os eventos e abre alertas por severidade.", "the rules engine correlates the events and opens alerts by severity.")}</span></li>
+              <li><b>{tr("Resolver", "Resolve")}</b><span>{tr("o analista investiga e encerra o alerta; fica registrado quem e quando.", "the analyst investigates and closes the alert; who and when is recorded.")}</span></li>
+              <li><b>Logs</b><span>{tr("cole o log de acesso do seu servidor e descubra ataques reais (SQLi, XSS, força bruta…).", "paste your server access log and find real attacks (SQLi, XSS, brute force…).")}</span></li>
+              <li><b>Scanner</b><span>{tr("analisa os headers de segurança de qualquer URL pública.", "checks the security headers of any public URL.")}</span></li>
             </ol>
             <button className="primary" onClick={() => closeGuide("simulator")}>{tr("Simular um ataque", "Simulate an attack")}</button>
             <button className="ghost" onClick={() => closeGuide()}>{tr("Fechar", "Close")}</button>

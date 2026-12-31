@@ -121,7 +121,9 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: .
 details summary { cursor: pointer; }
 td code, li code { word-break: break-all; }
 @media (max-width: 600px) { .result-head { flex-direction: column; text-align: center; } .scan-form { flex-direction: column; } }
-.guide ol { margin: 8px 0 14px; padding-left: 20px; line-height: 1.7; color: var(--muted); }
+.guide ol { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 14px 0 20px; padding: 0; color: var(--muted); font-size: .88rem; }
+.guide li { counter-increment: step; display: grid; gap: 4px; align-content: start; }
+.guide li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--primary); border-radius: 50%; color: var(--primary); font-size: .8rem; font-weight: 600; margin-bottom: 4px; }
 .guide b { color: var(--text); }
 .guide button { margin-right: 8px; }
 .how { margin: 8px 0 12px; font-size: 13px; }
