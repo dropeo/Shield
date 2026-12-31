@@ -4,7 +4,8 @@
   --bg: #0a1220; --panel: #0f1a2d; --panel-2: #13213a; --border: #1f2e48; --text: #ece7dc; --muted: #8d97a8;
   --primary: #c4a36a; --primary-ink: #0a1220; --critical: #e0645c; --medium: #d9a441; --ok: #4caf88;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --radius: 6px;
+  --radius: 10px;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.18);
 }
 * { box-sizing: border-box; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -19,7 +20,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .muted { color: var(--muted); }
 .error { color: var(--critical); }
 
-.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
 
 .topbar { display: flex; align-items: center; gap: 32px; padding: 0 28px; height: 64px; background: #070d18; border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 10px; font: 500 1.25rem var(--serif); color: #f4efe4; }
