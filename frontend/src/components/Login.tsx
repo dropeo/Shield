@@ -43,16 +43,14 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
         </div>
         <h1>CyberShield</h1>
         <p className="muted">{tr("Plataforma SIEM · dados simulados", "SIEM platform · simulated data")}</p>
-        <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-label={tr("Usuário", "Username")} placeholder={tr("Usuário", "Username")} value={username} onChange={(e) => setUsername(e.target.value)} />
-        <input
+        <label>{tr("Usuário", "Username")}<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+        <label>{tr("Palavra-passe", "Password")}<input
           type="password"
           name="password"
           autoComplete="current-password"
-          aria-label={tr("Palavra-passe", "Password")}
-          placeholder={tr("Palavra-passe", "Password")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-        />
+        /></label>
         <button type="submit" className="primary" disabled={busy}>{tr("Entrar", "Sign in")}</button>
         {error && <p role="alert" className="error">{error}</p>}
         {DEMO && (
