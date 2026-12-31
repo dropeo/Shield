@@ -186,3 +186,8 @@ td code, li code { word-break: break-all; }
 /* A zero is good news: it does not shout in red */
 .kpi.zero { --tone: var(--border); }
 .kpi.zero strong { color: var(--muted); }
+
+/* Open / resolved, with a dot that does not depend on colour alone */
+.state { display: inline-flex; align-items: center; gap: 7px; }
+.state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--ok); }
+.state.open::before { border-color: var(--critical); background: var(--critical); }

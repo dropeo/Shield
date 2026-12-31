@@ -124,7 +124,7 @@ export default function Dashboard() {
                     <td>{td(a.title)}</td>
                     <td>{a.sourceIp ?? "–"}</td>
                     <td className="muted">{td(a.description)}</td>
-                    <td>{a.status === "OPEN" ? tr("Aberto", "Open") : tr(`Resolvido (${a.resolvedBy})`, `Resolved (${a.resolvedBy})`)}</td>
+                    <td><span className={a.status === "OPEN" ? "state open" : "state"}>{a.status === "OPEN" ? tr("Aberto", "Open") : tr(`Resolvido (${a.resolvedBy})`, `Resolved (${a.resolvedBy})`)}</span></td>
                     <td>
                       {a.status === "OPEN" && (
                         <button className="primary small" onClick={() => handleResolve(a.id)}>{tr("Encerrar", "Close")}</button>
