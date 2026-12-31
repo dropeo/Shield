@@ -98,7 +98,7 @@ export default function App() {
             <button className="ghost" onClick={() => closeGuide()}>{tr("Fechar", "Close")}</button>
           </div>
         )}
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="card skeleton" role="status" aria-label={tr("A carregar", "Loading")} />}>
           {tab === "dashboard" && <Dashboard />}
           {tab === "logs" && <LogAnalyzer onSent={() => setTab("dashboard")} />}
           {tab === "scanner" && <Scanner />}

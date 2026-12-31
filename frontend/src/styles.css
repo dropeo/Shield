@@ -207,3 +207,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 30; padding: 10px 16px; border-radius: var(--radius); background: var(--primary); color: var(--primary-ink); font-weight: 600; }
 .skip:focus { top: 12px; }
 .content:focus { outline: none; }
+
+.skeleton { min-height: 220px; background: linear-gradient(90deg, var(--panel), var(--panel-2), var(--panel)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
