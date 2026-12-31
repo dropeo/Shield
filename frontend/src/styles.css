@@ -116,7 +116,8 @@ code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: .
 .sev-border-high { border-left-color: var(--critical); } .sev-border-medium { border-left-color: var(--medium); }
 .sev-border-low { border-left-color: #6c7a96; } .sev-border-info { border-left-color: var(--border); }
 .sev-info { color: var(--muted); }
-.passed { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.passed { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.passed .svg-icon { color: var(--ok); margin-right: 6px; }
 details summary { cursor: pointer; }
 td code, li code { word-break: break-all; }
 @media (max-width: 600px) { .result-head { flex-direction: column; text-align: center; } .scan-form { flex-direction: column; } }
