@@ -174,6 +174,7 @@ td code, li code { word-break: break-all; }
   .topbar nav .tab { flex: 1; white-space: nowrap; }
   .content { margin: 20px auto; padding: 0 14px; }
   .card { padding: 18px 16px; }
+  .card.login { padding: 32px 22px 24px; }
 }
 
 /* PT | EN */
