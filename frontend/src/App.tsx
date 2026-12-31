@@ -67,6 +67,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById("content")?.focus(); }}>{tr("Saltar para o conteúdo", "Skip to the content")}</a>
       <header className="topbar">
         <div className="brand"><Icon name="shield" size={22} /> CyberShield</div>
         <nav aria-label={tr("Principal", "Main")}>
@@ -82,7 +83,7 @@ export default function App() {
           <button className="ghost" onClick={handleLogout}>{tr("Sair", "Sign out")}</button>
         </div>
       </header>
-      <main className="content">
+      <main className="content" id="content" tabIndex={-1}>
         {showGuide && tab === "dashboard" && (
           <div className="card guide">
             <h2>{tr("Como funciona", "How it works")}</h2>
