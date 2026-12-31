@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { DEMO, login, LoginResponse } from "../api";
-import { Icon } from "./Icon";
 import { tilt } from "../tilt";
 import LangSwitch from "./LangSwitch";
 import { td, tr } from "../i18n";
@@ -42,7 +41,7 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
             </svg>
           ))}
         </div>
-        <h1><Icon name="shield" size={26} /> CyberShield</h1>
+        <h1>CyberShield</h1>
         <p className="muted">{tr("Plataforma SIEM · dados simulados", "SIEM platform · simulated data")}</p>
         <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-label={tr("Usuário", "Username")} placeholder={tr("Usuário", "Username")} value={username} onChange={(e) => setUsername(e.target.value)} />
         <input
@@ -57,13 +56,15 @@ export default function Login({ onLogin }: { onLogin: (s: LoginResponse) => void
         <button type="submit" className="primary" disabled={busy}>{tr("Entrar", "Sign in")}</button>
         {error && <p role="alert" className="error">{error}</p>}
         {DEMO && (
-          <p className="muted">
-            Demo:{" "}
-            <a href="#" onClick={(e) => { e.preventDefault(); signIn("admin", "demo1234"); }}>admin</a>
-            {" · "}
-            <a href="#" onClick={(e) => { e.preventDefault(); signIn("analyst", "demo1234"); }}>analyst</a>
-            {tr(" · senha demo1234", " · password demo1234")}
-          </p>
+          <div className="demo-access">
+            <span className="muted">{tr("Entrar na demonstração como", "Open the demo as")}</span>
+            <div>
+              {["admin", "analyst"].map((u) => (
+                <button key={u} type="button" className="ghost" disabled={busy} onClick={() => signIn(u, "demo1234")}>{u}</button>
+              ))}
+            </div>
+            <small className="muted">{tr("Senha:", "Password:")} <code>demo1234</code></small>
+          </div>
         )}
       </form>
     </div>
