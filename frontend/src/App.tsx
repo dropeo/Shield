@@ -25,7 +25,6 @@ const tabFromUrl = (): Tab => TABS.find((x) => x.id === window.location.hash.sli
 
 export default function App() {
   const lang = useLang();
-  useEffect(() => { document.title = tr("CyberShield · SIEM", "CyberShield · SIEM"); }, [lang]);
   const [session, setSession] = useState<LoginResponse | null>(loadSession());
   // A aba fica no endereço: recarregar mantém-na, e o botão de voltar do browser anda entre abas
   const [tab, setTabState] = useState<Tab>(tabFromUrl);
@@ -43,6 +42,10 @@ export default function App() {
     const id = setTimeout(() => { Promise.all([loadDashboard(), import("./components/HourlyChart")]).catch(() => {}); }, 1500);
     return () => clearTimeout(id);
   }, [session]);
+
+  useEffect(() => {
+    document.title = session && tab !== "dashboard" ? `${tr(...TABS.find((x) => x.id === tab)!.label)} · CyberShield` : "CyberShield · SIEM";
+  }, [lang, session, tab]);
 
   function handleLogin(s: LoginResponse) {
     saveSession(s);
