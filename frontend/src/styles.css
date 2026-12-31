@@ -47,12 +47,14 @@ button { transition: background .15s, border-color .15s, color .15s, transform 1
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .kpi { position: relative; display: flex; flex-direction: column; gap: 6px; margin: 0; }
-.kpi::before { content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 2px; background: var(--primary); }
+.kpi { --tone: var(--primary); overflow: hidden; }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tone); }
 .kpi > span:first-child, .kpi .muted { font-size: .72rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .kpi strong { font: 500 2.2rem/1.1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
-.kpi.critical strong { color: var(--critical); }
-.kpi.medium strong { color: var(--medium); }
-.kpi.ok strong { color: var(--ok); }
+.kpi.critical { --tone: var(--critical); }
+.kpi.medium { --tone: var(--medium); }
+.kpi.ok { --tone: var(--ok); }
+.kpi.critical strong, .kpi.medium strong, .kpi.ok strong { color: var(--tone); }
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
