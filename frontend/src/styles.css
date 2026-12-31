@@ -177,6 +177,9 @@ td code, li code { word-break: break-all; }
   .kpis { grid-template-columns: 1fr 1fr; gap: 12px; }
   .kpis .card { margin: 0; }
   .kpi strong { font-size: 1.8rem; }
+  .guide li { grid-template-columns: 26px 1fr; column-gap: 12px; }
+  .guide li::before { grid-row: span 2; }
+  .guide ol { gap: 14px; }
   .card.login { padding: 32px 22px 24px; }
 }
 
