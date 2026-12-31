@@ -71,7 +71,7 @@ export default function Simulator({ onDone }: { onDone: () => void }) {
     const id = setTimeout(() => setShown((n) => n + 1), 260);
     return () => clearTimeout(id);
   }, [run, shown]);
-  useEffect(() => { liveRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [current]);
+  useEffect(() => { liveRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [current]);
 
   async function attack(id: string) {
     setBusy(id);

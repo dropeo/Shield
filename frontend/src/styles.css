@@ -86,7 +86,6 @@ th { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .
 .emblem { position: relative; width: 72px; height: 80px; margin: -4px auto 4px; transform-style: preserve-3d; animation: hover-y 6s ease-in-out infinite alternate; }
 .emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--primary); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(196, 163, 106, .35)); }
 @keyframes hover-y { from { transform: rotateY(-14deg) rotateX(6deg); } to { transform: rotateY(14deg) rotateX(-4deg); } }
-@media (prefers-reduced-motion: reduce) { .emblem { animation: none; } }
 .login h1 { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.7rem; color: #f4efe4; }
 .login h1 .svg-icon { color: var(--primary); }
 input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: border-color .15s, box-shadow .15s; }
@@ -210,3 +209,5 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .skeleton { min-height: 220px; background: linear-gradient(90deg, var(--panel), var(--panel-2), var(--panel)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
