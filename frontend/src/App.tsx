@@ -72,9 +72,9 @@ export default function App() {
         </div>
       </header>
       <main className="content">
-        {showGuide && (
+        {showGuide && tab === "dashboard" && (
           <div className="card guide">
-            <strong>{tr("Como funciona", "How it works")}</strong>
+            <h2>{tr("Como funciona", "How it works")}</h2>
             <ol>
               <li><b>{tr("Simulador", "Simulator")}</b> — {tr("dispara um ataque (brute force, pico de tráfego, acesso suspeito…).", "launches an attack (brute force, traffic spike, suspicious access…).")}</li>
               <li><b>Dashboard</b> — {tr("o motor de regras correlaciona os eventos e abre alertas por severidade.", "the rules engine correlates the events and opens alerts by severity.")}</li>
