@@ -119,10 +119,10 @@ export default function Dashboard() {
               <tbody>
                 {alerts.map((a) => (
                   <tr key={a.id}>
-                    <td>{fmtTime(a.createdAt)}</td>
+                    <td className="num">{fmtTime(a.createdAt)}</td>
                     <td><SeverityBadge severity={a.severity} /></td>
                     <td>{td(a.title)}</td>
-                    <td>{a.sourceIp ?? "–"}</td>
+                    <td className="ip">{a.sourceIp ?? "–"}</td>
                     <td className="muted">{td(a.description)}</td>
                     <td><span className={a.status === "OPEN" ? "state open" : "state"}>{a.status === "OPEN" ? tr("Aberto", "Open") : tr(`Resolvido (${a.resolvedBy})`, `Resolved (${a.resolvedBy})`)}</span></td>
                     <td>
@@ -151,10 +151,10 @@ export default function Dashboard() {
               <tbody>
                 {events.slice(0, 25).map((e) => (
                   <tr key={e.id}>
-                    <td>{fmtTime(e.occurredAt)}</td>
+                    <td className="num">{fmtTime(e.occurredAt)}</td>
                     <td>{TYPE_LABEL[e.type] ? tr(...TYPE_LABEL[e.type]) : e.type}</td>
                     <td><SeverityBadge severity={e.severity} /></td>
-                    <td>{e.sourceIp}</td>
+                    <td className="ip">{e.sourceIp}</td>
                     <td className="muted">
                       {td(e.message)}
                       {e.requestsPerMinute != null && ` (${e.requestsPerMinute} ${tr("pedidos/min", "requests/min")})`}
