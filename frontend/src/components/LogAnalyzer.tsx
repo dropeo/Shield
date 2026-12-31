@@ -27,6 +27,7 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [dragging, setDragging] = useState(false);
   // Adiada: com um log grande, cada tecla esperava pela análise completa antes de aparecer
   const analysed = useDeferredValue(text);
   const result = useMemo(() => (analysed.trim() ? analyze(analysed) : null), [analysed]);
@@ -60,11 +61,14 @@ export default function LogAnalyzer({ onSent }: { onSent: () => void }) {
 
   return (
     <>
-      <section className="card">
+      <section className={dragging ? "card dragging" : "card"}
+        onDragOver={(e) => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); setDragging(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDragging(false); readFile(e.dataTransfer.files[0]); }}>
         <h2>{tr("Analisador de logs", "Log analyser")}</h2>
         <p className="muted">
-          {tr("Cole ou envie um log de acesso do servidor (formato nginx/Apache). O analisador procura injeção de SQL, XSS, path traversal, varredura de arquivos sensíveis, scanners e força bruta. O arquivo é lido como texto, no seu navegador.",
-            "Paste or upload a server access log (nginx/Apache format). The analyser looks for SQL injection, XSS, path traversal, sensitive file probing, scanners and brute force. The file is read as text, in your browser.")}
+          {tr("Cole, envie ou arraste para aqui um log de acesso do servidor (formato nginx/Apache). O analisador procura injeção de SQL, XSS, path traversal, varredura de arquivos sensíveis, scanners e força bruta. O arquivo é lido como texto, no seu navegador.",
+            "Paste, upload or drop here a server access log (nginx/Apache format). The analyser looks for SQL injection, XSS, path traversal, sensitive file probing, scanners and brute force. The file is read as text, in your browser.")}
         </p>
         <div className="row">
           <label className="button-like primary">{tr("Enviar arquivo", "Upload file")}<input type="file" accept=".log,.txt" hidden onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
