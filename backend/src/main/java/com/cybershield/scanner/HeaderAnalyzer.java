@@ -50,7 +50,8 @@ public final class HeaderAnalyzer {
         csp(h, f, ok);
         clickjacking(h, f, ok);
 
-        if (first(h, "x-content-type-options").map(v -> v.equalsIgnoreCase("nosniff")).orElse(false)) {
+        // Um proxy pode repetir o cabeçalho ("nosniff, nosniff"); os browsers leem o primeiro valor
+        if (first(h, "x-content-type-options").map(v -> v.split(",", 2)[0].trim().equalsIgnoreCase("nosniff")).orElse(false)) {
             ok.add("X-Content-Type-Options: nosniff");
         } else {
             f.add(new Finding("Cabeçalhos", LOW, "X-Content-Type-Options em falta",

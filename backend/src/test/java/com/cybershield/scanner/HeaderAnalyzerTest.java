@@ -50,6 +50,16 @@ class HeaderAnalyzerTest {
     }
 
     @Test
+    void nosniffRepeatedByAProxyIsStillNosniff() {
+        for (String value : List.of("nosniff, nosniff", "NoSniff,nosniff")) {
+            HttpHeaders h = headers(Map.of("x-content-type-options", List.of(value)));
+            assertFalse(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "X-Content-Type-Options", FindingSeverity.LOW), value);
+        }
+        HttpHeaders wrongFirst = headers(Map.of("x-content-type-options", List.of("none, nosniff")));
+        assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), wrongFirst), "X-Content-Type-Options", FindingSeverity.LOW));
+    }
+
+    @Test
     void unsafeInlineCspIsFlagged() {
         HttpHeaders h = headers(Map.of("content-security-policy", List.of("script-src 'self' 'unsafe-inline'")));
         assertTrue(has(HeaderAnalyzer.analyze(URI.create("https://exemplo.test"), h), "unsafe-inline", FindingSeverity.LOW));
