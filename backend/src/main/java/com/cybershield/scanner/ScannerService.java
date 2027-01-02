@@ -10,6 +10,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -36,6 +37,11 @@ public class ScannerService {
             .build();
 
     private final Map<String, Instant> lastScanByUser = new ConcurrentHashMap<>();
+    private final Clock clock;
+
+    public ScannerService() { this(Clock.systemUTC()); }
+
+    ScannerService(Clock clock) { this.clock = clock; }
 
     public ScanResult scan(ScanRequest request, String username) {
         if (!request.authorized()) {
@@ -135,11 +141,14 @@ public class ScannerService {
     }
 
     private void throttle(String username) {
-        Instant now = Instant.now();
-        Instant previous = lastScanByUser.put(username, now);
-        if (previous != null && Duration.between(previous, now).compareTo(MIN_INTERVAL) < 0) {
-            throw new ScanException("Aguarda alguns segundos entre análises", HttpStatus.TOO_MANY_REQUESTS);
-        }
+        Instant now = clock.instant();
+        // Um pedido recusado não conta: quem insistia recomeçava a espera e nunca mais conseguia analisar
+        lastScanByUser.compute(username, (user, previous) -> {
+            if (previous != null && Duration.between(previous, now).compareTo(MIN_INTERVAL) < 0) {
+                throw new ScanException("Aguarda alguns segundos entre análises", HttpStatus.TOO_MANY_REQUESTS);
+            }
+            return now;
+        });
     }
 
     private static Map<String, String> flatten(HttpResponse<?> res) {
