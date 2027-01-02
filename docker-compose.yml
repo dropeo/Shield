@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: cybershield
       POSTGRES_USER: cybershield
       POSTGRES_PASSWORD: cybershield
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -35,6 +37,8 @@ services:
     build: ./frontend
     depends_on:
       - backend
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "127.0.0.1:3000:80"
 
